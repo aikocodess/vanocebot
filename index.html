@@ -256,6 +256,8 @@
     padding: 14px 16px;
     transition: border-color .22s ease, transform .22s cubic-bezier(.22, 1, .36, 1), box-shadow .22s ease;
     position: relative;
+    min-width: 0;
+    overflow: hidden;
   }
   .panel:hover {
     border-color: var(--border-strong);
@@ -311,11 +313,21 @@
 
   /* KPI values */
   .kpi-val {
-    font-size: 24px;
+    font-size: clamp(18px, 1.55vw, 23px);
     font-weight: 600;
     letter-spacing: -0.025em;
     color: var(--text);
     line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kpi-exact {
+    font-size: 11px;
+    color: var(--text-3);
+    margin-top: 3px;
+    word-break: break-all;
+    line-height: 1.25;
   }
   .kpi-sub {
     font-size: 12px;
@@ -772,6 +784,7 @@
         <span class="badge" id="modePill">--</span>
       </div>
       <div class="kpi-val mono" id="heroCookies">0</div>
+      <div class="kpi-exact mono" id="heroCookiesExact"></div>
       <div class="bar-meta">
         <span>Golden rezerva (<span id="resPct">0 %</span>)</span>
         <span class="mono" id="resNums">0 / 0</span>
@@ -1246,6 +1259,9 @@ function applyViewMode(mode) {
 function fmt(n) {
   if (n == null || isNaN(n)) return "--";
   const v = Number(n);
+  if (Math.abs(v) >= 1e21) return (v / 1e21).toFixed(2) + " tld.";
+  if (Math.abs(v) >= 1e18) return (v / 1e18).toFixed(2) + " tril.";
+  if (Math.abs(v) >= 1e15) return (v / 1e15).toFixed(3) + " bld.";
   if (Math.abs(v) >= 1e12) return (v / 1e12).toFixed(2) + " bil.";
   if (Math.abs(v) >= 1e9) return (v / 1e9).toFixed(2) + " mld.";
   if (Math.abs(v) >= 1e6) return (v / 1e6).toFixed(2) + " mil.";
@@ -2097,7 +2113,15 @@ setInterval(() => {
   const d = myData.status;
   const dt = Math.max(0, Math.min(120, Date.now() / 1000 - (d.state_ts || d.ts || Date.now() / 1000)));
   const liveCookies = Number(d.cookies || 0) + Number(d.cps || 0) * dt;
-  document.getElementById("heroCookies").textContent = fmtFull(liveCookies);
+  const hc = document.getElementById("heroCookies");
+  const hce = document.getElementById("heroCookiesExact");
+  if (Math.abs(liveCookies) >= 1e12) {
+    hc.textContent = fmt(liveCookies);
+    if (hce) hce.textContent = fmtFull(liveCookies);
+  } else {
+    hc.textContent = fmtFull(liveCookies);
+    if (hce) hce.textContent = "";
+  }
   const res = Number(d.golden_reserve || 0);
   if (res > 0) {
     const rPct = Math.min(100, (liveCookies / res) * 100);
