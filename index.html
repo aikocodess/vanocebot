@@ -32,12 +32,15 @@
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
-    background: var(--bg);
+    background-color: var(--bg);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%23ec4899' stroke-width='1.35' stroke-linecap='round' stroke-linejoin='round' opacity='0.095'%3E%3C!-- Kitty --%3E%3Cellipse cx='44' cy='48' rx='17' ry='13'/%3E%3Cpath d='M30 40 L27 29 L38 35 M58 40 L61 29 L50 35'/%3E%3Ccircle cx='38' cy='48' r='1.3' fill='%23ec4899'/%3E%3Ccircle cx='50' cy='48' r='1.3' fill='%23ec4899'/%3E%3Cellipse cx='44' cy='51' rx='2' ry='1.3'/%3E%3Cpath d='M23 47 h6 M23 51 h6 M59 47 h6 M59 51 h6'/%3E%3Ccircle cx='54' cy='36' r='2.8'/%3E%3Ccircle cx='58' cy='38' r='2.4'/%3E%3Ccircle cx='50' cy='34' r='2.4'/%3E%3C!-- Kuromi --%3E%3Cellipse cx='134' cy='54' rx='14' ry='11'/%3E%3Cpath d='M121 48 L113 31 L128 42 M147 48 L155 31 L140 42'/%3E%3Ccircle cx='112' cy='30' r='2.4'/%3E%3Ccircle cx='156' cy='30' r='2.4'/%3E%3Ccircle cx='134' cy='46' r='2.3'/%3E%3C!-- Cinnamoroll --%3E%3Cellipse cx='44' cy='138' rx='14' ry='10'/%3E%3Cellipse cx='22' cy='140' rx='11' ry='4.5' transform='rotate(-12 22 140)'/%3E%3Cellipse cx='66' cy='140' rx='11' ry='4.5' transform='rotate(12 66 140)'/%3E%3C!-- Melody --%3E%3Cellipse cx='134' cy='138' rx='14' ry='11'/%3E%3Cpath d='M125 128 C122 114 130 112 132 127 M143 128 C149 116 155 123 148 135'/%3E%3C!-- Tiny hearts --%3E%3Cpath d='M90 90 c-2-3-6-2-6 1 c0 3 6 6 6 6 s6-3 6-6 c0-3-4-4-6-1 z'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 180px 180px;
     color: var(--text);
     font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 14px;
     line-height: 1.45;
     -webkit-font-smoothing: antialiased;
+    position: relative;
   }
   .mono {
     font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
@@ -865,9 +868,74 @@
     color: var(--text-2);
     margin-right: 3px;
   }
+
+  /* Sanrio card-ledge walkers */
+  .sanrio-stage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 40;
+    overflow: hidden;
+  }
+  .sanrio-walker {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 38px;
+    height: 38px;
+    pointer-events: auto;
+    cursor: pointer;
+    will-change: transform, opacity;
+    transition: opacity .35s ease;
+    user-select: none;
+  }
+  .sanrio-walker svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: drop-shadow(0 2px 3px rgba(157, 23, 77, 0.16));
+    transform-origin: 50% 92%;
+  }
+  .sanrio-walker.walking svg {
+    animation: sanrioStep .44s ease-in-out infinite alternate;
+  }
+  .sanrio-walker.idle svg {
+    animation: sanrioIdle 1.8s ease-in-out infinite;
+  }
+  .sanrio-walker.hop svg {
+    animation: sanrioHop .42s cubic-bezier(.22, 1, .36, 1);
+  }
+  @keyframes sanrioStep {
+    0% { transform: translateY(0px) rotate(-3deg); }
+    100% { transform: translateY(-3px) rotate(3deg); }
+  }
+  @keyframes sanrioIdle {
+    0%, 100% { transform: translateY(0px) scaleY(1); }
+    50% { transform: translateY(-1.5px) scaleY(1.03); }
+  }
+  @keyframes sanrioHop {
+    0% { transform: translateY(0px) scale(1); }
+    45% { transform: translateY(-14px) scale(1.08); }
+    100% { transform: translateY(0px) scale(1); }
+  }
+  .sanrio-heart {
+    position: absolute;
+    font-size: 13px;
+    color: #ec4899;
+    pointer-events: none;
+    animation: heartFloat .85s ease-out forwards;
+  }
+  @keyframes heartFloat {
+    0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
+    100% { opacity: 0; transform: translate(-50%, -24px) scale(1.25); }
+  }
 </style>
 </head>
 <body>
+<div class="sanrio-stage" id="sanrioStage" aria-hidden="true"></div>
 <div class="toast-wrap" id="toastWrap"></div>
 
 <div class="page">
@@ -2684,6 +2752,222 @@ fetchScreenshot(false);
 setInterval(fetchMine, IS_AZURE_LIVE ? 3000 : 15000);
 setInterval(() => fetchScreenshot(false), IS_AZURE_LIVE ? 15000 : 30000);
 setInterval(fetchVojtaGh, 60000);
+
+(function initSanrioWalkers() {
+  const stage = document.getElementById("sanrioStage");
+  if (!stage || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const SPRITES = {
+    kitty: `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="24" cy="43" rx="10" ry="2.5" fill="rgba(236,72,153,0.16)"/>
+      <path d="M16 32 C16 28 32 28 32 32 L33 41 C33 43 15 43 15 41 Z" fill="#f9a8d4" stroke="#3b1d2e" stroke-width="2"/>
+      <rect x="20" y="34" width="8" height="7" rx="2" fill="#f472b6" stroke="#3b1d2e" stroke-width="1.6"/>
+      <ellipse cx="24" cy="22" rx="14.5" ry="11.5" fill="#ffffff" stroke="#3b1d2e" stroke-width="2"/>
+      <path d="M12 15 L10 6 L19 11 Z" fill="#ffffff" stroke="#3b1d2e" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M36 15 L38 6 L29 11 Z" fill="#ffffff" stroke="#3b1d2e" stroke-width="2" stroke-linejoin="round"/>
+      <ellipse cx="33" cy="11.5" rx="4.2" ry="3" fill="#ec4899" stroke="#3b1d2e" stroke-width="1.6" transform="rotate(18 33 11.5)"/>
+      <ellipse cx="39" cy="14" rx="3.8" ry="2.7" fill="#ec4899" stroke="#3b1d2e" stroke-width="1.6" transform="rotate(18 39 14)"/>
+      <circle cx="36" cy="12.8" r="2.2" fill="#f472b6" stroke="#3b1d2e" stroke-width="1.5"/>
+      <circle cx="18.5" cy="22.5" r="1.7" fill="#3b1d2e"/>
+      <circle cx="29.5" cy="22.5" r="1.7" fill="#3b1d2e"/>
+      <ellipse cx="24" cy="25" rx="2.1" ry="1.4" fill="#fbbf24" stroke="#3b1d2e" stroke-width="1.3"/>
+      <path d="M7 21 h5 M6.5 24.5 h5.5 M36 21 h5 M36 24.5 h5.5" stroke="#3b1d2e" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>`,
+    kuromi: `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="24" cy="43" rx="10" ry="2.5" fill="rgba(59,29,46,0.16)"/>
+      <path d="M17 32 C17 29 31 29 31 32 L32 41 C32 43 16 43 16 41 Z" fill="#3b2638" stroke="#22101d" stroke-width="2"/>
+      <path d="M16 32 L20 35 L24 32 L28 35 L32 32" fill="#f472b6" stroke="#22101d" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M11 21 L7 7 L19 13 Z" fill="#3b2638" stroke="#22101d" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M37 21 L41 7 L29 13 Z" fill="#3b2638" stroke="#22101d" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="7" cy="6.5" r="3" fill="#f472b6" stroke="#22101d" stroke-width="1.6"/>
+      <circle cx="41" cy="6.5" r="3" fill="#f472b6" stroke="#22101d" stroke-width="1.6"/>
+      <ellipse cx="24" cy="23" rx="13.5" ry="11" fill="#3b2638" stroke="#22101d" stroke-width="2"/>
+      <ellipse cx="24" cy="25.5" rx="10.5" ry="7.8" fill="#ffffff" stroke="#22101d" stroke-width="1.6"/>
+      <circle cx="24" cy="15.5" r="3.2" fill="#f472b6" stroke="#22101d" stroke-width="1.3"/>
+      <circle cx="22.9" cy="15.3" r="0.8" fill="#22101d"/>
+      <circle cx="25.1" cy="15.3" r="0.8" fill="#22101d"/>
+      <circle cx="19.5" cy="25" r="1.7" fill="#22101d"/>
+      <circle cx="28.5" cy="25" r="1.7" fill="#22101d"/>
+      <ellipse cx="24" cy="27.2" rx="1.6" ry="1.1" fill="#f472b6"/>
+      <path d="M21.5 29.2 Q24 31.2 26.5 29.2" fill="none" stroke="#22101d" stroke-width="1.4" stroke-linecap="round"/>
+    </svg>`,
+    melody: `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="24" cy="43" rx="10" ry="2.5" fill="rgba(236,72,153,0.16)"/>
+      <path d="M17 32 C17 29 31 29 31 32 L32 41 C32 43 16 43 16 41 Z" fill="#ffffff" stroke="#3b1d2e" stroke-width="2"/>
+      <path d="M15 17 C13 6 20 4 21 15 Z" fill="#f9a8d4" stroke="#3b1d2e" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M31 15 C36 7 43 13 37 22 Z" fill="#f9a8d4" stroke="#3b1d2e" stroke-width="2" stroke-linejoin="round"/>
+      <ellipse cx="24" cy="24" rx="13.5" ry="11" fill="#f9a8d4" stroke="#3b1d2e" stroke-width="2"/>
+      <ellipse cx="24" cy="26" rx="10" ry="7.6" fill="#ffffff" stroke="#3b1d2e" stroke-width="1.6"/>
+      <circle cx="32" cy="16.5" r="3" fill="#fde047" stroke="#3b1d2e" stroke-width="1.4"/>
+      <circle cx="19.5" cy="25.5" r="1.6" fill="#3b1d2e"/>
+      <circle cx="28.5" cy="25.5" r="1.6" fill="#3b1d2e"/>
+      <ellipse cx="24" cy="27.5" rx="1.6" ry="1.1" fill="#fbbf24"/>
+      <ellipse cx="16.5" cy="27.5" rx="2" ry="1.1" fill="#fbcfe8"/>
+      <ellipse cx="31.5" cy="27.5" rx="2" ry="1.1" fill="#fbcfe8"/>
+    </svg>`,
+    cinna: `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="24" cy="42" rx="10" ry="2.5" fill="rgba(147,197,253,0.22)"/>
+      <ellipse cx="9.5" cy="25" rx="8.5" ry="4.2" fill="#ffffff" stroke="#3b1d2e" stroke-width="2" transform="rotate(-14 9.5 25)"/>
+      <ellipse cx="38.5" cy="25" rx="8.5" ry="4.2" fill="#ffffff" stroke="#3b1d2e" stroke-width="2" transform="rotate(14 38.5 25)"/>
+      <path d="M18 31 C18 28 30 28 30 31 L30 39 C30 41 18 41 18 39 Z" fill="#ffffff" stroke="#3b1d2e" stroke-width="2"/>
+      <ellipse cx="24" cy="23" rx="12.5" ry="9.5" fill="#ffffff" stroke="#3b1d2e" stroke-width="2"/>
+      <circle cx="19" cy="23.5" r="1.8" fill="#38bdf8"/>
+      <circle cx="29" cy="23.5" r="1.8" fill="#38bdf8"/>
+      <ellipse cx="16" cy="26" rx="2.3" ry="1.3" fill="#fbcfe8"/>
+      <ellipse cx="32" cy="26" rx="2.3" ry="1.3" fill="#fbcfe8"/>
+      <path d="M22 25.5 Q24 27.5 26 25.5" fill="none" stroke="#3b1d2e" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>`,
+    purin: `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="24" cy="43" rx="10" ry="2.5" fill="rgba(217,119,6,0.16)"/>
+      <ellipse cx="12" cy="25" rx="4.2" ry="7.5" fill="#fef08a" stroke="#5c3a21" stroke-width="2" transform="rotate(16 12 25)"/>
+      <ellipse cx="36" cy="25" rx="4.2" ry="7.5" fill="#fef08a" stroke="#5c3a21" stroke-width="2" transform="rotate(-16 36 25)"/>
+      <path d="M16 30 C16 27 32 27 32 30 L33 40 C33 42 15 42 15 40 Z" fill="#fef08a" stroke="#5c3a21" stroke-width="2"/>
+      <ellipse cx="24" cy="23" rx="12.5" ry="10.5" fill="#fef08a" stroke="#5c3a21" stroke-width="2"/>
+      <ellipse cx="24" cy="13.5" rx="8.5" ry="3.2" fill="#7c4a2d" stroke="#5c3a21" stroke-width="1.8"/>
+      <path d="M24 10.3 L24 8.2" stroke="#5c3a21" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="19.5" cy="23.5" r="1.6" fill="#5c3a21"/>
+      <circle cx="28.5" cy="23.5" r="1.6" fill="#5c3a21"/>
+      <path d="M22 25.5 Q24 27.5 26 25.5" fill="none" stroke="#5c3a21" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>`
+  };
+
+  const CHAR_ORDER = ["kitty", "kuromi", "melody", "cinna", "purin"];
+  const SPRITE_SIZE = 38;
+  const walkers = [];
+
+  function getLedges() {
+    const scrollY = window.scrollY || 0;
+    const scrollX = window.scrollX || 0;
+    const panels = Array.from(document.querySelectorAll(".panel"));
+    return panels
+      .filter(el => el.offsetParent !== null)
+      .map(el => {
+        const r = el.getBoundingClientRect();
+        return { el, left: r.left + scrollX + 12, right: r.right + scrollX - SPRITE_SIZE - 12, y: r.top + scrollY - SPRITE_SIZE + 5, w: r.width };
+      })
+      .filter(l => l.w >= 170 && l.right > l.left + 30);
+  }
+
+  function pickLedge(excludeEl) {
+    const ledges = getLedges();
+    if (!ledges.length) return null;
+    const occupied = new Set(walkers.map(w => w.ledge?.el).filter(Boolean));
+    const free = ledges.filter(l => !occupied.has(l.el) && l.el !== excludeEl);
+    const pool = free.length ? free : ledges;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function spawnHeart(x, y) {
+    const h = document.createElement("span");
+    h.className = "sanrio-heart";
+    h.textContent = "♥";
+    h.style.left = `${x + SPRITE_SIZE / 2}px`;
+    h.style.top = `${y - 2}px`;
+    stage.appendChild(h);
+    setTimeout(() => h.remove(), 900);
+  }
+
+  function assignLedge(w, initial) {
+    const ledge = pickLedge(w.ledge?.el);
+    if (!ledge) return;
+    w.ledge = ledge;
+    w.dir = Math.random() < 0.5 ? 1 : -1;
+    w.x = initial
+      ? ledge.left + Math.random() * (ledge.right - ledge.left)
+      : (w.dir === 1 ? ledge.left : ledge.right);
+    w.y = ledge.y;
+    w.speed = 32 + Math.random() * 18;
+    w.pauseUntil = 0;
+    w.pauseDone = false;
+    w.pauseX = ledge.left + (ledge.right - ledge.left) * (0.3 + Math.random() * 0.4);
+    w.el.classList.remove("idle");
+    w.el.classList.add("walking");
+  }
+
+  CHAR_ORDER.slice(0, 4).forEach((key, idx) => {
+    const el = document.createElement("div");
+    el.className = "sanrio-walker walking";
+    el.innerHTML = SPRITES[key];
+    stage.appendChild(el);
+    const w = { key, el, ledge: null, x: 0, y: 0, dir: 1, speed: 38, pauseUntil: 0, pauseDone: false, pauseX: 0, nextSwap: performance.now() + 8000 + idx * 3500 };
+    el.addEventListener("click", () => {
+      el.classList.remove("hop");
+      void el.offsetWidth;
+      el.classList.add("hop");
+      spawnHeart(w.x, w.y);
+      playSfx("buy");
+    });
+    walkers.push(w);
+  });
+
+  function syncStageHeight() {
+    stage.style.height = Math.max(document.documentElement.scrollHeight, window.innerHeight) + "px";
+  }
+
+  let lastT = performance.now();
+  function tick(now) {
+    const dt = Math.min(0.08, (now - lastT) / 1000);
+    lastT = now;
+
+    for (const w of walkers) {
+      if (!w.ledge || !w.ledge.el.offsetParent) {
+        assignLedge(w, true);
+        if (!w.ledge) continue;
+      } else {
+        const r = w.ledge.el.getBoundingClientRect();
+        w.ledge.left = r.left + window.scrollX + 12;
+        w.ledge.right = r.right + window.scrollX - SPRITE_SIZE - 12;
+        w.y = r.top + window.scrollY - SPRITE_SIZE + 5;
+      }
+
+      if (now < w.pauseUntil) {
+        w.el.style.transform = `translate3d(${w.x.toFixed(1)}px, ${w.y.toFixed(1)}px, 0) scaleX(${w.dir})`;
+        continue;
+      }
+      if (w.el.classList.contains("idle")) {
+        w.el.classList.remove("idle");
+        w.el.classList.add("walking");
+      }
+
+      w.x += w.dir * w.speed * dt;
+      if (!w.pauseDone && ((w.dir === 1 && w.x >= w.pauseX) || (w.dir === -1 && w.x <= w.pauseX))) {
+        w.pauseDone = true;
+        w.pauseUntil = now + 1300 + Math.random() * 1400;
+        w.el.classList.remove("walking");
+        w.el.classList.add("idle");
+      }
+
+      const hitRight = w.dir === 1 && w.x >= w.ledge.right;
+      const hitLeft = w.dir === -1 && w.x <= w.ledge.left;
+      if (hitRight || hitLeft) {
+        if (now >= w.nextSwap) {
+          w.nextSwap = now + 7000 + Math.random() * 6000;
+          const nextChar = CHAR_ORDER[Math.floor(Math.random() * CHAR_ORDER.length)];
+          if (nextChar !== w.key) {
+            w.key = nextChar;
+            w.el.innerHTML = SPRITES[nextChar];
+          }
+          assignLedge(w, false);
+        } else {
+          w.x = hitRight ? w.ledge.right : w.ledge.left;
+          w.dir *= -1;
+          w.pauseUntil = now + 700 + Math.random() * 700;
+          w.el.classList.remove("walking");
+          w.el.classList.add("idle");
+        }
+      }
+
+      w.el.style.transform = `translate3d(${w.x.toFixed(1)}px, ${w.y.toFixed(1)}px, 0) scaleX(${w.dir})`;
+    }
+    requestAnimationFrame(tick);
+  }
+
+  syncStageHeight();
+  walkers.forEach(w => assignLedge(w, true));
+  window.addEventListener("resize", syncStageHeight);
+  setInterval(syncStageHeight, 2000);
+  requestAnimationFrame(tick);
+})();
 </script>
 </body>
 </html>
