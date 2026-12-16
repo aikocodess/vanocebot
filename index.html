@@ -872,6 +872,25 @@ function renderLeaderboards(lb, d, hist) {
     return Math.max(0, cur - v0) / hrs;
   }
 
+  // Spy 1 fallback (pokud je Vojtův gist zamčený E2E / 404 -> živý žebříček + tempo)
+  if (!vojtaData) {
+    const vj = players.find(p => String(p.id) === "59");
+    if (vj) {
+      const gap = myVotes - vj.votes;
+      const rVoj = calcRate("rival", vj.votes), rU = calcRate("user", myVotes);
+      document.getElementById("spy1Cps").textContent = `${vj.votes} hl. (#${vj.rank})`;
+      document.getElementById("spy1Cookies").textContent = gap >= 0 ? `+${gap} (vedeš)` : `${gap} (ztrácíš)`;
+      document.getElementById("spy1Rb").textContent = rVoj != null ? `${rVoj.toFixed(2)} hl./h` : "sbírám…";
+      document.getElementById("spy1Fraud").textContent = rVoj != null ? `~${Math.round(vj.votes + rVoj * remH)} hl.` : "–";
+      const catchTxt = (rVoj != null && rU != null && gap < 0 && rU > rVoj + 0.05)
+        ? fmtDur((Math.abs(gap) / (rU - rVoj)) * 3600)
+        : (gap >= 0 ? "Už vedeš! 🏆" : "–");
+      document.getElementById("spy1Bomb").textContent = catchTxt;
+      const cb1 = projs.find(p => String(p.id) === "19"), ph1 = projs.find(p => String(p.id) === String(d.vote_target || 39));
+      document.getElementById("spy1Target").textContent = (cb1 && ph1) ? `CB ${cb1.votes} vs PH ${ph1.votes}` : "–";
+    }
+  }
+
   const mat = players.find(p => String(p.id) === "1");
   if (mat) {
     const gap = myVotes - mat.votes;
@@ -934,6 +953,7 @@ function renderChart(hist) {
 async function fetchVojta() {
   try {
     const r = await fetch(VOJTA_GIST_URL + "?t=" + Date.now());
+    if (!r.ok) throw new Error("HTTP " + r.status);
     const v = await r.json();
     vojtaData = v;
     document.getElementById("spy1Ver").textContent = `v${v.version || "?"} • ${v.phase || ""}`;
@@ -950,7 +970,19 @@ async function fetchVojta() {
     const evs = (v.events || []).slice(0, 6);
     document.getElementById("spy1Events").innerHTML = evs.map(e => `<div class="feed-item" style="font-size:11px">${esc(e)}</div>`).join("");
   } catch (e) {
-    document.getElementById("spy1Updated").textContent = "Chyba načítání Vojtěchova gistu.";
+    vojtaData = null;
+    document.getElementById("spy1Ver").textContent = "🔒 E2E Gist • Live LB";
+    document.getElementById("spy1Updated").textContent = "Vojtův gist je zamčený (v11.1 E2E) → hlasy/tempo/rozdíl/předběhnutí ze živého žebříčku.";
+    const keys = document.querySelectorAll("#cardSpy1 .stat-box .k");
+    if (keys.length >= 6) {
+      keys[0].textContent = "🗳️ Jeho hlasy";
+      keys[1].textContent = "⚖️ Rozdíl vs ty";
+      keys[2].textContent = "📈 Jeho tempo";
+      keys[3].textContent = "🎯 Odhad na konci";
+      keys[4].textContent = "🏁 Předběhnutí";
+      keys[5].textContent = "🎮 Duel her";
+    }
+    if (myData) renderLeaderboards(myData.leaderboards || {}, myData.status || {}, myData.history || []);
   }
 }
 
