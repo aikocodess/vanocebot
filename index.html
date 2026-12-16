@@ -85,9 +85,69 @@
     border-radius: 50%;
     background: var(--green);
     flex-shrink: 0;
+    position: relative;
+  }
+  .dot::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1.5px solid var(--green);
+    opacity: 0;
+    animation: livePulse 2.4s cubic-bezier(.22, 1, .36, 1) infinite;
   }
   .dot.warn { background: var(--amber); }
+  .dot.warn::after { border-color: var(--amber); }
   .dot.err { background: var(--red); }
+  .dot.err::after { animation: none; }
+  @keyframes livePulse {
+    0% { transform: scale(0.6); opacity: 0.75; }
+    70% { transform: scale(1.9); opacity: 0; }
+    100% { transform: scale(1.9); opacity: 0; }
+  }
+
+  /* Mode segmented control */
+  .mode-switch {
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+    user-select: none;
+  }
+  .mode-switch-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: calc(50% - 2px);
+    height: calc(100% - 4px);
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    transition: transform .26s cubic-bezier(.22, 1, .36, 1);
+    pointer-events: none;
+  }
+  .mode-switch[data-mode="detail"] .mode-switch-thumb {
+    transform: translateX(100%);
+  }
+  .mode-opt {
+    position: relative;
+    z-index: 1;
+    appearance: none;
+    background: transparent;
+    border: none;
+    color: var(--text-3);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 11px;
+    cursor: pointer;
+    transition: color .2s ease;
+    white-space: nowrap;
+  }
+  .mode-opt.active { color: var(--text); font-weight: 600; }
 
   .toolbar {
     display: flex;
@@ -107,7 +167,7 @@
     font-weight: 500;
     cursor: pointer;
     text-decoration: none;
-    transition: background .15s, color .15s, border-color .15s;
+    transition: background .15s, color .15s, border-color .15s, transform .12s ease;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -116,6 +176,9 @@
     background: var(--surface-2);
     color: var(--text);
     border-color: var(--border-strong);
+  }
+  .btn:active {
+    transform: scale(0.97);
   }
   .btn.on {
     color: var(--text);
@@ -191,15 +254,35 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 14px 16px;
-    transition: border-color .2s;
+    transition: border-color .22s ease, transform .22s cubic-bezier(.22, 1, .36, 1), box-shadow .22s ease;
+    position: relative;
+  }
+  .panel:hover {
+    border-color: var(--border-strong);
+  }
+  .panel.fever-glow {
+    border-color: rgba(34, 197, 94, 0.45);
+    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.14), 0 8px 24px -10px rgba(34, 197, 94, 0.28);
   }
   .panel.flash {
     animation: panelFlash .75s ease;
   }
   @keyframes panelFlash {
-    0% { border-color: var(--green); background: rgba(34, 197, 94, 0.06); }
+    0% { border-color: var(--green); background: rgba(34, 197, 94, 0.07); }
     100% { border-color: var(--border); background: var(--surface); }
   }
+  @keyframes pageEnter {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .page > section {
+    animation: pageEnter .38s cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .page > section:nth-of-type(2) { animation-delay: .04s; }
+  .page > section:nth-of-type(3) { animation-delay: .08s; }
+  .page > section:nth-of-type(4) { animation-delay: .12s; }
+  .page > section:nth-of-type(5) { animation-delay: .16s; }
+  .page > section:nth-of-type(6) { animation-delay: .20s; }
   .panel-head {
     display: flex;
     align-items: center;
@@ -251,20 +334,37 @@
     margin-bottom: 4px;
   }
   .bar {
-    height: 5px;
+    height: 6px;
     background: var(--surface-2);
     border-radius: 99px;
     overflow: hidden;
+    position: relative;
   }
   .bar-fill {
     height: 100%;
     width: 0%;
     background: var(--text);
     border-radius: 99px;
-    transition: width .45s cubic-bezier(.22, 1, .36, 1);
+    transition: width .55s cubic-bezier(.22, 1, .36, 1);
+    position: relative;
+    overflow: hidden;
+  }
+  .bar-fill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.28) 50%, transparent 100%);
+    transform: translateX(-100%);
+    animation: barSheen 2.8s cubic-bezier(.4, 0, .2, 1) infinite;
+  }
+  @keyframes barSheen {
+    0% { transform: translateX(-120%); }
+    55%, 100% { transform: translateX(180%); }
   }
   .bar-fill.green { background: var(--green); }
   .bar-fill.amber { background: var(--amber); }
+  .bar-fill.blue { background: var(--blue); }
+  .bar-fill.red { background: var(--red); }
 
   /* Key-value rows */
   .kv-grid {
@@ -354,8 +454,160 @@
   }
 
   /* Chart */
-  .chart-wrap { height: 185px; width: 100%; }
-  svg.chart { width: 100%; height: 100%; display: block; }
+  .chart-wrap { height: 240px; width: 100%; position: relative; }
+  svg.chart { width: 100%; height: 100%; display: block; cursor: crosshair; overflow: visible; }
+  .chart-controls { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .chart-controls .btn { padding: 3px 8px; font-size: 11px; }
+  .chart-tip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: rgba(17, 17, 20, 0.96);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 11.5px;
+    line-height: 1.5;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .12s ease;
+    z-index: 10;
+    min-width: 175px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    will-change: transform;
+  }
+  .chart-tip.show { opacity: 1; }
+  .chart-tip-h { font-weight: 600; color: var(--text); margin-bottom: 4px; padding-bottom: 4px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; gap: 10px; }
+  .chart-tip-row { display: flex; justify-content: space-between; gap: 12px; color: var(--text-2); }
+  .chart-tip-row strong { color: var(--text); font-weight: 600; }
+
+  /* Detailed mode container & widgets */
+  .detail-only { display: none; }
+  body.mode-detail .detail-only { display: block; }
+  body.mode-detail .detail-anim {
+    animation: detailIn .36s cubic-bezier(.22, 1, .36, 1) both;
+  }
+  body.mode-detail .detail-anim:nth-child(2) { animation-delay: .05s; }
+  body.mode-detail .detail-anim:nth-child(3) { animation-delay: .10s; }
+  body.mode-detail .detail-anim:nth-child(4) { animation-delay: .15s; }
+  @keyframes detailIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 22px 0 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+  .section-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Stacked breakdown bar */
+  .stack-bar {
+    display: flex;
+    height: 10px;
+    border-radius: 99px;
+    overflow: hidden;
+    background: var(--surface-2);
+    gap: 2px;
+    margin: 10px 0 12px;
+  }
+  .stack-seg {
+    height: 100%;
+    transition: width .55s cubic-bezier(.22, 1, .36, 1);
+    min-width: 0;
+  }
+  .stack-seg.s-base { background: #3b82f6; }
+  .stack-seg.s-click { background: #22c55e; }
+  .stack-seg.s-milk { background: #a855f7; }
+  .stack-seg.s-gold { background: #eab308; }
+  .legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 14px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    padding: 6px 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+  }
+  .legend-l { display: flex; align-items: center; gap: 7px; color: var(--text-2); }
+  .swatch { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+  /* Formula box */
+  .formula-box {
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--text-2);
+    line-height: 1.6;
+  }
+  .formula-box code {
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+  }
+
+  /* Tree nodes grid */
+  .tree-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 1000px) { .tree-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .tree-node {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 10px;
+    transition: border-color .2s;
+  }
+  .tree-node.maxed { border-color: rgba(34, 197, 94, 0.4); background: rgba(34, 197, 94, 0.05); }
+  .tree-node.locked { opacity: 0.55; }
+  .tree-node-h { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; font-weight: 600; }
+  .tree-node-sub { font-size: 11px; color: var(--text-3); margin-top: 3px; }
+
+  /* Mini horizontal bar in tables */
+  .mini-bar-wrap { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+  .mini-bar { width: 56px; height: 5px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+  .mini-bar > div { height: 100%; background: var(--green); border-radius: 99px; transition: width .45s cubic-bezier(.22, 1, .36, 1); }
+
+  /* Raw JSON inspector */
+  .json-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    max-height: 320px;
+    overflow: auto;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--text-2);
+    white-space: pre;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
 
   /* Subtle notification toast */
   .toast-wrap {
@@ -488,6 +740,12 @@
       </div>
     </div>
     <div class="toolbar">
+      <div class="mode-switch" id="modeSwitch" data-mode="normal" title="Přepnout režim zobrazení (klávesa D)">
+        <div class="mode-switch-thumb"></div>
+        <button class="mode-opt active" id="modeNormal" type="button">Přehled</button>
+        <button class="mode-opt" id="modeDetail" type="button">Detailní mód</button>
+      </div>
+      <div class="sep"></div>
       <button class="btn" id="btnToggleBuy">Nákupy: --</button>
       <button class="btn" id="btnToggleTurbo">Turbo: --</button>
       <button class="btn" id="btnToggleAutoRb">Auto-rebirth: --</button>
@@ -606,11 +864,19 @@
   <section class="grid g-2-wide mt">
     <div class="panel">
       <div class="panel-head">
-        <span class="panel-title">Vývoj produkce (CPS)</span>
-        <span class="badge mono" id="chartPeak">Max: --</span>
+        <span class="panel-title">Vývoj v čase</span>
+        <div class="chart-controls">
+          <button class="btn on" id="chMetricCps" type="button">CPS</button>
+          <button class="btn" id="chMetricCookies" type="button">Banka</button>
+          <button class="btn" id="chMetricVotes" type="button">Hlasy</button>
+          <div class="sep" style="height:14px"></div>
+          <button class="btn" id="chScaleBtn" type="button" title="Přepnout lineární / logaritmické měřítko">Měřítko: Log</button>
+          <span class="badge mono" id="chartPeak">Max: --</span>
+        </div>
       </div>
-      <div class="chart-wrap">
-        <svg class="chart" id="cpsChart" viewBox="0 0 640 185" preserveAspectRatio="none"></svg>
+      <div class="chart-wrap" id="chartWrap">
+        <div class="chart-tip mono" id="chartTip"></div>
+        <svg class="chart" id="cpsChart" viewBox="0 0 680 240"></svg>
       </div>
     </div>
 
@@ -715,11 +981,11 @@
       </div>
     </div>
   </section>
-  <!-- ROW 6: LIVE SCREENSHOT (30s LIGHT) -->
+  <!-- ROW 6: LIVE SCREENSHOT -->
   <section class="mt">
     <div class="panel">
       <div class="panel-head">
-        <span class="panel-title">Živý snímek stránky (light režim, každých 10 s)</span>
+        <span class="panel-title">Živý snímek stránky (light režim)</span>
         <div style="display:flex;align-items:center;gap:8px">
           <span class="badge mono" id="shotMeta">Čekám na snímek</span>
           <button class="btn" id="btnRefreshShot">Obnovit</button>
@@ -733,6 +999,198 @@
       </div>
     </div>
   </section>
+
+  <!-- DETAILED MODE SECTION -->
+  <div class="detail-only" id="detailSection">
+    <div class="section-divider">Detailní mód — výpočty enginu, ROI a hluboká telemetrie</div>
+
+    <!-- D1: INCOME MODEL + LOOKAHEAD -->
+    <section class="grid g-2 detail-anim">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Rozpad efektivního příjmu (Model.actual_value)</span>
+          <span class="badge mono" id="dEffTotal">--</span>
+        </div>
+        <div class="stack-bar" id="dIncomeBar">
+          <div class="stack-seg s-base" id="segBase" style="width:25%"></div>
+          <div class="stack-seg s-click" id="segClick" style="width:25%"></div>
+          <div class="stack-seg s-milk" id="segMilk" style="width:25%"></div>
+          <div class="stack-seg s-gold" id="segGold" style="width:25%"></div>
+        </div>
+        <div class="legend">
+          <div class="legend-item">
+            <span class="legend-l"><span class="swatch" style="background:#3b82f6"></span>Base CPS</span>
+            <span class="mono" id="dLegBase">--</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-l"><span class="swatch" style="background:#22c55e"></span>Kliky (CP × rate)</span>
+            <span class="mono" id="dLegClick">--</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-l"><span class="swatch" style="background:#a855f7"></span>Mléčná horečka EV</span>
+            <span class="mono" id="dLegMilk">--</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-l"><span class="swatch" style="background:#eab308"></span>Zlatý perníček EV</span>
+            <span class="mono" id="dLegGold">--</span>
+          </div>
+        </div>
+        <div class="kv-grid cols-4">
+          <div class="kv"><div class="k">Glob. násobič</div><div class="v mono" id="dGlobMult">--</div></div>
+          <div class="kv"><div class="k">Synergie kliku</div><div class="v mono" id="dMousePct">--</div></div>
+          <div class="kv"><div class="k">Cyklus mléka</div><div class="v mono" id="dMilkCycle">--</div></div>
+          <div class="kv"><div class="k">Golden EV / Max</div><div class="v mono" id="dGoldCap">--</div></div>
+        </div>
+        <div class="formula-box" id="dFormulaBox">Načítám výpočetní model...</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Lookahead a rozhodovací logika</span>
+          <span class="badge amber" id="dLookBadge">--</span>
+        </div>
+        <div class="kv-grid">
+          <div class="kv"><div class="k">Nejlepší dostupné (A)</div><div class="v" id="dBestAff">--</div></div>
+          <div class="kv"><div class="k">Nejlepší cíl (T)</div><div class="v" id="dBestTgt">--</div></div>
+          <div class="kv"><div class="k">Podmínka lookaheadu</div><div class="v mono" id="dLookCond">--</div></div>
+          <div class="kv"><div class="k">Max payback (rebirth cap)</div><div class="v mono" id="dMaxPayback">--</div></div>
+        </div>
+        <div class="kv-grid">
+          <div class="kv"><div class="k">Rezerva (base × mult)</div><div class="v mono" id="dResFormula">--</div></div>
+          <div class="kv"><div class="k">Volně k utracení</div><div class="v mono" id="dSpendable">--</div></div>
+          <div class="kv"><div class="k">Tisíc prstů násobič</div><div class="v mono" id="dTfMult">--</div></div>
+          <div class="kv"><div class="k">Endgame / Finále za</div><div class="v mono" id="dFinaleIn">--</div></div>
+        </div>
+        <div class="formula-box" id="dLookExplain">Koupě dostupného A urychlí cíl T právě tehdy, když <code>payback(A) &lt; eta(T)</code>. Jinak bot drží banku a spoří přímo na T.</div>
+      </div>
+    </section>
+
+    <!-- D2: TOP CANDIDATES ROI TABLE -->
+    <section class="mt detail-anim">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Žebříček kandidátů na nákup (ROI výpočet enginu)</span>
+          <span class="badge mono" id="dCandCount">--</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Položka</th>
+                <th>Typ</th>
+                <th class="num">Cena</th>
+                <th class="num">Δ eff CPS</th>
+                <th class="num">Návratnost</th>
+                <th class="num">ROI / h</th>
+                <th class="num">ETA</th>
+                <th class="num">Rezerva</th>
+              </tr>
+            </thead>
+            <tbody id="dCandBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- D3: REBIRTH MATH + HISTORY + CLICKER LIMITS -->
+    <section class="grid g-2 mt detail-anim">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Rebirth matematika a srovnání modelů</span>
+          <span class="badge" id="dRbAutoBadge">--</span>
+        </div>
+        <div class="kv-grid cols-4">
+          <div class="kv"><div class="k">Naučený ETA</div><div class="v mono pos" id="dRbEtaLearned">--</div></div>
+          <div class="kv"><div class="k">Forward sim</div><div class="v mono" id="dRbEtaSim">--</div></div>
+          <div class="kv"><div class="k">Lineární ETA</div><div class="v mono" id="dRbEtaLin">--</div></div>
+          <div class="kv"><div class="k">Sim nákupů</div><div class="v mono" id="dRbSimBuys">--</div></div>
+        </div>
+        <div class="kv-grid">
+          <div class="kv"><div class="k">Max auto-run limit</div><div class="v mono" id="dRbMaxRun">--</div></div>
+          <div class="kv"><div class="k">Blokující důvody</div><div class="v mono" id="dRbBlocks">--</div></div>
+        </div>
+        <div class="table-wrap" style="margin-top:12px">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th class="num">Násobič</th>
+                <th class="num">Cena</th>
+                <th class="num">Doba běhu</th>
+                <th class="num">Dokončeno</th>
+              </tr>
+            </thead>
+            <tbody id="dRbHistBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Kliker, Rate-Limity a Golden telemetrie</span>
+          <span class="badge mono" id="dClickRateBadge">--</span>
+        </div>
+        <div class="bar-meta">
+          <span>Minutový budget (<span class="mono" id="dMinTxt">--</span>)</span>
+          <span class="mono" id="dMinLeft">server zbývá --</span>
+        </div>
+        <div class="bar"><div class="bar-fill green" id="dMinBar"></div></div>
+
+        <div class="bar-meta">
+          <span>Hodinový budget (<span class="mono" id="dHourTxt">--</span>)</span>
+          <span class="mono" id="dHourLeft">server zbývá --</span>
+        </div>
+        <div class="bar"><div class="bar-fill blue" id="dHourBar"></div></div>
+
+        <div class="bar-meta">
+          <span>Sklenice mléka (<span class="mono" id="dMilkTxt">--</span>)</span>
+          <span class="mono" id="dMilkState">--</span>
+        </div>
+        <div class="bar"><div class="bar-fill amber" id="dMilkBar"></div></div>
+
+        <div class="bar-meta">
+          <span>Fraud bezpečnostní rezerva (<span class="mono" id="dFraudTxt">0 / 1000</span>)</span>
+          <span class="mono" id="dFraudGuard">guard limit 200</span>
+        </div>
+        <div class="bar"><div class="bar-fill red" id="dFraudBar"></div></div>
+
+        <div class="kv-grid cols-4">
+          <div class="kv"><div class="k">Kliků celkem</div><div class="v mono" id="dTotalClicks">--</div></div>
+          <div class="kv"><div class="k">Golden sebráno</div><div class="v mono" id="dGoldClaimed">--</div></div>
+          <div class="kv"><div class="k">Golden interval</div><div class="v mono" id="dGoldInt">--</div></div>
+          <div class="kv"><div class="k">Golden násobič</div><div class="v mono" id="dGoldMult">--</div></div>
+        </div>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+          <div class="dim" style="margin-bottom:4px">Poslední odměny zlatého perníčku:</div>
+          <div class="chips" id="dGoldRewards"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- D4: REBIRTH TREE + RAW JSON INSPECTOR -->
+    <section class="grid g-2 mt detail-anim">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Strom vylepšení (Rebirth Tree)</span>
+          <span class="badge mono" id="dTreePts">--</span>
+        </div>
+        <div class="tree-grid" id="dTreeGrid">
+          <div class="dim">Čekám na data stromu (po Update bota).</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Živý JSON inspektor (dashboard.json)</span>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span class="badge mono" id="dSyncMeta">--</span>
+            <button class="btn" id="btnCopyJson" type="button">Kopírovat</button>
+          </div>
+        </div>
+        <pre class="json-box mono" id="dRawJson">{}</pre>
+      </div>
+    </section>
+  </div>
 </div>
 
 <div class="lightbox" id="shotLightbox">
@@ -762,10 +1220,26 @@ const CONTEST_END_MS = new Date("2026-12-23T12:00:00+01:00").getTime();
 
 let myData = null;
 let lbMode = "players";
+let viewMode = localStorage.getItem("vanoce_view_mode") || "normal";
 let lastShopCounts = {};
 let lastDecisionTs = 0;
 let lastRebirths = null;
 let lastVojtaSha = null;
+let lastFetchMs = 0;
+let chartPts = [];
+let chartMetric = localStorage.getItem("vanoce_chart_metric") || "cps";
+let chartScale = localStorage.getItem("vanoce_chart_scale") || "log";
+
+function applyViewMode(mode) {
+  viewMode = mode === "detail" ? "detail" : "normal";
+  localStorage.setItem("vanoce_view_mode", viewMode);
+  document.body.classList.toggle("mode-detail", viewMode === "detail");
+  const sw = document.getElementById("modeSwitch");
+  if (sw) sw.setAttribute("data-mode", viewMode);
+  document.getElementById("modeNormal")?.classList.toggle("active", viewMode === "normal");
+  document.getElementById("modeDetail")?.classList.toggle("active", viewMode === "detail");
+  if (viewMode === "detail" && myData) renderDetail(myData);
+}
 
 function fmt(n) {
   if (n == null || isNaN(n)) return "--";
@@ -826,8 +1300,10 @@ function renderAll(payload) {
   dot.className = "dot" + (age > 90 ? " err" : age > 35 ? " warn" : "");
   document.getElementById("liveText").textContent = `Živá data · ${payload.updated_str || ""} (před ${age} s)`;
 
-  // Banner
+  // Banner + Fever glow
   const banner = document.getElementById("alertBanner");
+  const pCookies = document.getElementById("panelCookies");
+  if (pCookies) pCookies.classList.toggle("fever-glow", (d.boost_left || 0) > 0);
   if (d.disqualified) {
     banner.className = "banner show err";
     document.getElementById("alertText").textContent = "Účet je označen jako disqualified.";
@@ -977,6 +1453,186 @@ function renderAll(payload) {
 
   renderSpiesAndLb(lb, d, hist);
   renderChart(hist);
+  if (viewMode === "detail") renderDetail(payload);
+}
+
+function renderDetail(payload) {
+  const d = payload.status || {};
+  const plan = d.plan || {};
+  const calc = plan.calc || null;
+  const rb = d.rebirth_status || {};
+  const rbHist = payload.rebirth_history || [];
+
+  // 1) Income breakdown (uses live bot calc if available, otherwise derives accurately from status)
+  const baseCps = Number(calc ? calc.base_cps : (d.base_cps || d.cps || 0));
+  const effTotal = Number(d.eff_income_sec || plan.eff_income_sec || baseCps || 1);
+  const cr = Number(calc ? calc.click_rate : (d.click_rate_eff || ((d.rolling_hour || 0) / 3600) || 6.5));
+  const clickCps = Number(calc ? calc.click_cps : (Number(d.click_power || 0) * cr));
+  const goldEv = Number(calc ? calc.golden_ev_cps : (Math.min(0.15 * Number(d.cookies || 0), 900 * baseCps) / 140));
+  const milkEv = Number(calc ? calc.milk_ev_cps : Math.max(0, effTotal - baseCps - clickCps - goldEv));
+  const sumParts = Math.max(1e-6, baseCps + clickCps + milkEv + goldEv);
+
+  document.getElementById("dEffTotal").textContent = `${fmt(effTotal)}/s`;
+  const pct = v => (100 * Math.max(0, v) / sumParts).toFixed(1);
+  document.getElementById("segBase").style.width = pct(baseCps) + "%";
+  document.getElementById("segClick").style.width = pct(clickCps) + "%";
+  document.getElementById("segMilk").style.width = pct(milkEv) + "%";
+  document.getElementById("segGold").style.width = pct(goldEv) + "%";
+  document.getElementById("dLegBase").textContent = `${fmt(baseCps)}/s (${pct(baseCps)} %)`;
+  document.getElementById("dLegClick").textContent = `${fmt(clickCps)}/s (${pct(clickCps)} %)`;
+  document.getElementById("dLegMilk").textContent = `${fmt(milkEv)}/s (${pct(milkEv)} %)`;
+  document.getElementById("dLegGold").textContent = `${fmt(goldEv)}/s (${pct(goldEv)} %)`;
+
+  document.getElementById("dGlobMult").textContent = calc ? `×${calc.glob_mult}` : `×${d.rebirth_multiplier || 1}`;
+  document.getElementById("dMousePct").textContent = calc ? `+${calc.mouse_pct} % CPS` : "--";
+  document.getElementById("dMilkCycle").textContent = calc ? `${calc.milk_cycle_sec} s (${calc.milk_uptime_pct} %)` : "--";
+  document.getElementById("dGoldCap").textContent = calc ? `${fmt(calc.golden_ev_cps)} / ${fmt(calc.golden_max_ev_cps)}` : `${fmt(goldEv)}/s`;
+  document.getElementById("dFormulaBox").innerHTML =
+    `<code>eff = base_cps (${fmt(baseCps)}) + click (${fmt(clickCps)} @ ${cr.toFixed(1)}/s) + milk_ev (${fmt(milkEv)}) + golden_ev (${fmt(goldEv)}) = ${fmt(effTotal)}/s</code>` +
+    (calc ? "" : `<br><span class="dim">Pro přesný rozpad všech koeficientů klikni na „Update bota“ v horní liště.</span>`);
+
+  // 2) Lookahead & reserve logic
+  const verdictMap = {
+    buy_best_now: "Kupuje nejlepší ROI",
+    buy_stepping_stone: "Kupuje rychlejší mezikrok",
+    hold_for_target: "Drží banku pro cíl",
+    buy_best_aff: "Kupuje nejlepší dostupné",
+    saving_for_target: "Spoří na cíl",
+    idle: "Čeká",
+  };
+  const verdict = calc?.lookahead_verdict || plan.action || "--";
+  document.getElementById("dLookBadge").textContent = verdictMap[verdict] || verdict;
+  document.getElementById("dBestAff").textContent = calc?.best_aff
+    ? `${calc.best_aff.name} (${fmtDur(calc.best_aff.payback_sec)})`
+    : (plan.target && !plan.target.saving ? `${plan.target.name} (${fmtDur(plan.target.payback_sec)})` : "--");
+  document.getElementById("dBestTgt").textContent = calc?.best_tgt
+    ? `${calc.best_tgt.name} (ETA ${fmtDur(calc.best_tgt.eta_sec)})`
+    : (plan.target ? `${plan.target.name} (ETA ${fmtDur(plan.target.eta_sec)})` : "--");
+  if (calc?.best_aff && calc?.best_tgt) {
+    const ok = calc.best_aff.payback_sec < calc.best_tgt.eta_sec;
+    document.getElementById("dLookCond").innerHTML = `<span class="${ok ? "pos" : "muted"}">${fmtDur(calc.best_aff.payback_sec)} ${ok ? "&lt;" : "≥"} ${fmtDur(calc.best_tgt.eta_sec)}</span>`;
+  } else {
+    document.getElementById("dLookCond").textContent = "--";
+  }
+  document.getElementById("dMaxPayback").textContent = plan.max_payback_sec ? fmtDur(plan.max_payback_sec) : "bez limitu";
+  const resMult = calc?.reserve_mult || (baseCps > 0 ? (Number(d.golden_reserve || 0) / baseCps) : 6090);
+  document.getElementById("dResFormula").textContent = `${fmt(d.golden_reserve)} (×${Math.round(resMult)})`;
+  document.getElementById("dSpendable").textContent = fmt(d.golden_spendable);
+  document.getElementById("dTfMult").textContent = calc ? (calc.tf_mult > 0 ? `×${calc.tf_mult}` : "0") : "--";
+  document.getElementById("dFinaleIn").textContent = d.finale_active ? "AKTIVNÍ 2×" : fmtDur(d.finale_in);
+
+  // 3) Top candidates ROI table
+  const cands = plan.candidates || [];
+  const tbody = document.getElementById("dCandBody");
+  if (cands.length) {
+    document.getElementById("dCandCount").textContent = `Top ${cands.length} podle ROI`;
+    tbody.innerHTML = cands.map(c => {
+      const cls = c.is_target ? "row-target" : "";
+      const kindLbl = c.kind === "tech" ? `<span class="badge amber">tech</span>` : `<span class="badge">budova (${c.owned})</span>`;
+      const resLbl = c.above_reserve ? `<span class="dim">nad rez.</span>` : `<span class="pos">pod rez.</span>`;
+      return `<tr class="${cls}">
+        <td>${esc(c.name)}${c.is_target ? " <strong>(cíl)</strong>" : ""}</td>
+        <td>${kindLbl}</td>
+        <td class="num mono">${fmt(c.cost)}</td>
+        <td class="num mono pos">+${fmt(c.delta_eff_cps)}/s</td>
+        <td class="num mono">${fmtDur(c.payback_sec)}</td>
+        <td class="num mono">${Number(c.roi_per_hour || 0).toFixed(1)}×</td>
+        <td class="num mono">${c.eta_sec <= 0 ? "hned" : fmtDur(c.eta_sec)}</td>
+        <td class="num">${resLbl}</td>
+      </tr>`;
+    }).join("");
+  } else {
+    document.getElementById("dCandCount").textContent = "Čeká na Update bota";
+    tbody.innerHTML = `<tr><td colspan="8" class="dim">Podrobný žebříček ROI kandidátů bude dostupný hned po kliknutí na „Update bota“ v horní liště.</td></tr>`;
+  }
+
+  // 4) Rebirth math + history table
+  document.getElementById("dRbAutoBadge").textContent = rb.auto_ok ? "AUTO OK" : (rb.state || "--");
+  document.getElementById("dRbAutoBadge").className = "badge " + (rb.auto_ok ? "green" : "amber");
+  document.getElementById("dRbEtaLearned").textContent = fmtDur(rb.eta_sec);
+  document.getElementById("dRbEtaSim").textContent = fmtDur(rb.eta_sim_sec);
+  document.getElementById("dRbEtaLin").textContent = fmtDur(rb.eta_linear_sec);
+  document.getElementById("dRbSimBuys").textContent = rb.sim_buys != null ? `${rb.sim_buys}×` : "--";
+  document.getElementById("dRbMaxRun").textContent = fmtDur(rb.max_auto_run_sec);
+  document.getElementById("dRbBlocks").textContent = (rb.blocking_reasons && rb.blocking_reasons.length) ? rb.blocking_reasons.join(", ") : "žádné";
+
+  const maxDur = Math.max(...rbHist.map(r => Number(r.duration_sec || 0)), 1);
+  document.getElementById("dRbHistBody").innerHTML = rbHist.slice().reverse().map(r => {
+    const w = Math.min(100, Math.round(100 * Number(r.duration_sec || 0) / maxDur));
+    const dt = r.ts ? new Date(r.ts * 1000).toLocaleTimeString("cs-CZ", {hour:"2-digit",minute:"2-digit"}) : "--";
+    return `<tr>
+      <td class="mono">#${r.rebirth}</td>
+      <td class="num mono">×${r.mult}</td>
+      <td class="num mono">${fmt(r.cost)}</td>
+      <td class="num mono"><div class="mini-bar-wrap"><span>${fmtDur(r.duration_sec)}</span><div class="mini-bar"><div style="width:${w}%"></div></div></div></td>
+      <td class="num mono dim">${dt}</td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="5" class="dim">Zatím žádná historie rebirthů.</td></tr>`;
+
+  // 5) Clicker, rate-limits & golden telemetry
+  const caps = d.rolling_caps || { min: 570, hour: 29000, instant_rate: 9.5, batch_max: 14 };
+  const rMin = Number(d.rolling_min || 0), rHr = Number(d.rolling_hour || 0);
+  document.getElementById("dClickRateBadge").textContent = `${cr.toFixed(2)} kliků/s · max ${caps.instant_rate}/s`;
+  document.getElementById("dMinTxt").textContent = `${fmtFull(rMin)} / ${fmtFull(caps.min)}`;
+  document.getElementById("dMinLeft").textContent = `server zbývá ${d.clicks_left_this_minute ?? "--"}`;
+  document.getElementById("dMinBar").style.width = Math.min(100, (100 * rMin / Math.max(1, caps.min))).toFixed(1) + "%";
+
+  document.getElementById("dHourTxt").textContent = `${fmtFull(rHr)} / ${fmtFull(caps.hour)}`;
+  document.getElementById("dHourLeft").textContent = `server zbývá ${fmtFull(d.clicks_left_this_hour)}`;
+  document.getElementById("dHourBar").style.width = Math.min(100, (100 * rHr / Math.max(1, caps.hour))).toFixed(1) + "%";
+
+  const milkVal = Number(d.milk || 0), milkCap = Number(d.milk_capacity || 300);
+  const milkPct = Math.min(100, (100 * milkVal / Math.max(1, milkCap)));
+  document.getElementById("dMilkTxt").textContent = `${Math.round(milkVal)} / ${Math.round(milkCap)}`;
+  document.getElementById("dMilkState").textContent = (d.boost_left || 0) > 0 ? `Horečka ×${d.boost_mult} (${Math.round(d.boost_left)} s)` : `${milkPct.toFixed(0)} %`;
+  document.getElementById("dMilkBar").style.width = ((d.boost_left || 0) > 0 ? 100 : milkPct).toFixed(1) + "%";
+
+  const fScore = Number(d.fraud_score || 0), fLim = Number(d.fraud_limit || 1000);
+  document.getElementById("dFraudTxt").textContent = `${fScore} / ${fLim}`;
+  document.getElementById("dFraudBar").style.width = Math.min(100, (100 * fScore / Math.max(1, fLim))).toFixed(1) + "%";
+
+  document.getElementById("dTotalClicks").textContent = fmtFull(d.click_count);
+  document.getElementById("dGoldClaimed").textContent = `${d.golden_claimed || 0}×`;
+  document.getElementById("dGoldInt").textContent = calc ? `${calc.golden_interval} s` : "--";
+  document.getElementById("dGoldMult").textContent = calc ? `×${calc.golden_rmult}` : "--";
+  const grews = d.golden_rewards || [];
+  document.getElementById("dGoldRewards").innerHTML = grews.length
+    ? grews.map(v => `<span class="chip mono pos">+${fmt(v)}</span>`).join("")
+    : `<span class="dim">Zatím žádné odměny v logu.</span>`;
+
+  // 6) Rebirth Skill Tree
+  const tree = d.tree || [];
+  document.getElementById("dTreePts").textContent = `Volné body: ${d.rebirth_points ?? 0}`;
+  if (tree.length) {
+    document.getElementById("dTreeGrid").innerHTML = tree.map(n => {
+      const maxed = n.max > 0 && n.level >= n.max;
+      const cls = maxed ? "tree-node maxed" : (n.locked ? "tree-node locked" : "tree-node");
+      return `<div class="${cls}">
+        <div class="tree-node-h"><span>${esc(n.name)}</span><span class="mono">${n.level}/${n.max}</span></div>
+        <div class="tree-node-sub mono">${maxed ? "MAX" : (n.locked ? "zamčeno" : `cena ${n.cost ?? "?"} b.`)}</div>
+      </div>`;
+    }).join("");
+  }
+
+  // 7) Raw JSON inspector
+  document.getElementById("dSyncMeta").textContent = lastFetchMs ? `${lastFetchMs} ms` : "OK";
+  const snap = {
+    updated_str: payload.updated_str,
+    mode: d.mode,
+    cookies: d.cookies,
+    cps: d.cps,
+    base_cps: d.base_cps,
+    eff_income_sec: d.eff_income_sec,
+    click_power: d.click_power,
+    rebirths: d.rebirths,
+    rebirth_multiplier: d.rebirth_multiplier,
+    fraud_score: d.fraud_score,
+    rolling_min: d.rolling_min,
+    rolling_hour: d.rolling_hour,
+    plan: d.plan,
+    rebirth_status: d.rebirth_status,
+  };
+  document.getElementById("dRawJson").textContent = JSON.stringify(snap, null, 2);
 }
 
 function flashPanel(id) {
@@ -1050,31 +1706,227 @@ function renderSpiesAndLb(lb, d, hist) {
 
 function renderChart(hist) {
   const svg = document.getElementById("cpsChart");
-  const pts = (hist || []).filter(h => h.cps != null);
+  const pts = (hist || []).filter(h => h && h.ts != null);
+  chartPts = pts;
+
+  // Update control button states
+  document.getElementById("chMetricCps").className = "btn" + (chartMetric === "cps" ? " on" : "");
+  document.getElementById("chMetricCookies").className = "btn" + (chartMetric === "cookies" ? " on" : "");
+  document.getElementById("chMetricVotes").className = "btn" + (chartMetric === "votes" ? " on" : "");
+  const sb = document.getElementById("chScaleBtn");
+  const isLog = chartScale === "log" && chartMetric !== "votes";
+  sb.textContent = chartMetric === "votes" ? "Měřítko: Lin" : (isLog ? "Měřítko: Log" : "Měřítko: Lin");
+  sb.className = "btn" + (isLog ? " on" : "");
+
   if (pts.length < 2) {
-    svg.innerHTML = `<text x="320" y="95" text-anchor="middle" fill="#71717a" font-size="12">Čekám na více bodů v historii.</text>`;
+    svg.innerHTML = `<text x="340" y="120" text-anchor="middle" fill="#71717a" font-size="12">Čekám na více bodů v historii.</text>`;
     return;
   }
-  const vals = pts.map(p => Number(p.cps || 0));
-  const max = Math.max(...vals, 1), min = Math.min(...vals, 0), span = Math.max(max - min, 1);
-  document.getElementById("chartPeak").textContent = `Max: ${fmt(max)}/s`;
-  const W = 640, H = 180;
-  const coords = vals.map((v, i) => [(i / (vals.length - 1)) * W, H - 14 - ((v - min) / span) * (H - 28)]);
-  const line = coords.map((c, i) => (i ? "L" : "M") + c[0].toFixed(1) + "," + c[1].toFixed(1)).join(" ");
-  const area = line + ` L${W},${H} L0,${H} Z`;
+
+  const W = 680, H = 240;
+  const padL = 62, padR = 14, padT = 14, padB = 26;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const tMin = pts[0].ts, tMax = pts[pts.length - 1].ts;
+  const tSpan = Math.max(1, tMax - tMin);
+  const xOf = ts => padL + ((ts - tMin) / tSpan) * plotW;
+
+  let series = [];
+  if (chartMetric === "votes") {
+    series = [
+      { key: "user", label: "Ty", color: "#22c55e", vals: pts.map(p => Number(p.user ?? p.votes_total ?? 0)) },
+      { key: "rival", label: "Vojta", color: "#ef4444", vals: pts.map(p => p.rival != null ? Number(p.rival) : null) },
+      { key: "matyas", label: "Matyáš", color: "#eab308", vals: pts.map(p => p.matyas != null ? Number(p.matyas) : null) },
+    ];
+  } else if (chartMetric === "cookies") {
+    series = [{ key: "cookies", label: "Banka", color: "#3b82f6", vals: pts.map(p => Number(p.cookies || 0)) }];
+  } else {
+    series = [{ key: "cps", label: "CPS", color: "#22c55e", vals: pts.map(p => Number(p.cps || 0)) }];
+  }
+
+  const allNums = series.flatMap(s => s.vals).filter(v => v != null && !isNaN(v));
+  const rawMax = Math.max(...allNums, 1);
+  const rawMin = Math.min(...allNums.filter(v => (isLog ? v > 0 : true)), isLog ? 1 : 0);
+  const yTrans = v => isLog ? Math.log10(Math.max(1, v)) : v;
+  const yMinT = isLog ? Math.floor(yTrans(Math.max(1, rawMin)) * 2) / 2 : (chartMetric === "votes" ? Math.max(0, Math.floor(rawMin - 2)) : 0);
+  const yMaxT = isLog ? Math.ceil(yTrans(Math.max(10, rawMax)) * 2) / 2 : (rawMax * (chartMetric === "votes" ? 1.03 : 1.06));
+  const ySpanT = Math.max(1e-6, yMaxT - yMinT);
+  const yOf = v => padT + plotH - ((yTrans(v) - yMinT) / ySpanT) * plotH;
+
+  document.getElementById("chartPeak").textContent =
+    chartMetric === "votes" ? `Max: ${Math.round(rawMax)} hl.` :
+    chartMetric === "cookies" ? `Max: ${fmt(rawMax)}` : `Max: ${fmt(rawMax)}/s`;
+
+  // Horizontal grid + Y labels (5 ticks)
+  let gridSvg = "";
+  const yTicks = 4;
+  for (let i = 0; i <= yTicks; i++) {
+    const frac = i / yTicks;
+    const tVal = yMinT + frac * ySpanT;
+    const val = isLog ? Math.pow(10, tVal) : tVal;
+    const y = padT + plotH - frac * plotH;
+    const lbl = chartMetric === "votes" ? String(Math.round(val)) : fmt(val);
+    gridSvg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#242429" stroke-dasharray="3,4"/>`;
+    gridSvg += `<text x="${padL - 7}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#71717a" font-size="10" font-family="IBM Plex Mono, monospace">${esc(lbl)}</text>`;
+  }
+
+  // Vertical time ticks + X labels (5 ticks)
+  const xTicks = 4;
+  for (let i = 0; i <= xTicks; i++) {
+    const frac = i / xTicks;
+    const ts = tMin + frac * tSpan;
+    const x = padL + frac * plotW;
+    const tStr = new Date(ts * 1000).toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" });
+    gridSvg += `<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + plotH}" stroke="#1c1c21"/>`;
+    gridSvg += `<text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === xTicks ? "end" : "middle"}" fill="#71717a" font-size="10" font-family="IBM Plex Mono, monospace">${tStr}</text>`;
+  }
+
+  // Detect rebirth drops (>60% drop in cookies or cps)
+  let rbMarkers = "";
+  if (chartMetric !== "votes") {
+    for (let i = 1; i < pts.length; i++) {
+      const prev = Number(pts[i - 1].cookies || 0), cur = Number(pts[i].cookies || 0);
+      if (prev > 1e7 && cur < prev * 0.25) {
+        const rx = xOf(pts[i].ts);
+        rbMarkers += `<line x1="${rx.toFixed(1)}" y1="${padT}" x2="${rx.toFixed(1)}" y2="${padT + plotH}" stroke="#3b82f6" stroke-opacity="0.45" stroke-dasharray="2,3"/>`;
+        rbMarkers += `<text x="${(rx + 3).toFixed(1)}" y="${padT + 10}" fill="#60a5fa" font-size="9" font-family="IBM Plex Mono, monospace">RB</text>`;
+      }
+    }
+  }
+
+  // Build series paths
+  const mainCoords = [];
+  let pathsSvg = "";
+  series.forEach((s, si) => {
+    const segs = [];
+    let curPath = "";
+    s.vals.forEach((v, i) => {
+      if (v == null || isNaN(v)) return;
+      const x = xOf(pts[i].ts);
+      const y = Math.max(padT, Math.min(padT + plotH, yOf(v)));
+      if (si === 0) mainCoords.push({ x, y, i });
+      curPath += (curPath ? " L" : "M") + x.toFixed(1) + "," + y.toFixed(1);
+    });
+    if (si === 0 && chartMetric !== "votes" && mainCoords.length >= 2) {
+      const firstX = mainCoords[0].x.toFixed(1), lastX = mainCoords[mainCoords.length - 1].x.toFixed(1);
+      const area = `${curPath} L${lastX},${(padT + plotH).toFixed(1)} L${firstX},${(padT + plotH).toFixed(1)} Z`;
+      pathsSvg += `<path d="${area}" fill="url(#chartGrad)"/>`;
+    }
+    pathsSvg += `<path d="${curPath}" fill="none" stroke="${s.color}" stroke-width="${si === 0 ? 2 : 1.5}" stroke-linejoin="round" stroke-linecap="round"${si > 0 ? ' stroke-opacity="0.85"' : ''}/>`;
+    if (si === 0 && mainCoords.length) {
+      const last = mainCoords[mainCoords.length - 1];
+      pathsSvg += `<circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="3.5" fill="${s.color}"/>`;
+    }
+  });
+
+  const gradCol = chartMetric === "cookies" ? "#3b82f6" : "#22c55e";
   svg.innerHTML = `
     <defs>
-      <linearGradient id="cpsFill" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#22c55e" stop-opacity="0.22"/>
-        <stop offset="100%" stop-color="#22c55e" stop-opacity="0"/>
+      <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${gradCol}" stop-opacity="0.24"/>
+        <stop offset="100%" stop-color="${gradCol}" stop-opacity="0.01"/>
       </linearGradient>
     </defs>
-    <line x1="0" y1="20" x2="${W}" y2="20" stroke="#242429" stroke-dasharray="3,4"/>
-    <line x1="0" y1="${H/2}" x2="${W}" y2="${H/2}" stroke="#242429" stroke-dasharray="3,4"/>
-    <path d="${area}" fill="url(#cpsFill)"/>
-    <path d="${line}" fill="none" stroke="#22c55e" stroke-width="2" stroke-linejoin="round"/>
+    ${gridSvg}
+    ${rbMarkers}
+    ${pathsSvg}
+    <line id="chartHoverX" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#a1a1aa" stroke-width="1" stroke-dasharray="2,2" opacity="0"/>
+    <line id="chartHoverY" x1="${padL}" y1="0" x2="${W - padR}" y2="0" stroke="#a1a1aa" stroke-width="1" stroke-dasharray="2,2" opacity="0"/>
+    <circle id="chartHoverDot" cx="0" cy="0" r="5" fill="#f4f4f5" stroke="${gradCol}" stroke-width="2" opacity="0"/>
   `;
+  svg._meta = { coords: mainCoords, padL, padR, padT, plotW, plotH, W, H };
 }
+
+(function bindChartHover() {
+  const svg = document.getElementById("cpsChart");
+  const wrap = document.getElementById("chartWrap");
+  const tip = document.getElementById("chartTip");
+  if (!svg || !tip || !wrap) return;
+
+  function onMove(clientX) {
+    const meta = svg._meta;
+    if (!meta || !meta.coords.length || !chartPts.length) return;
+    const rect = svg.getBoundingClientRect();
+    const svgX = ((clientX - rect.left) / Math.max(1, rect.width)) * meta.W;
+    // Find nearest point by SVG X coordinate
+    let best = meta.coords[0], bestDist = Infinity;
+    for (const c of meta.coords) {
+      const d = Math.abs(c.x - svgX);
+      if (d < bestDist) { bestDist = d; best = c; }
+    }
+    const p = chartPts[best.i];
+    const prev = best.i > 0 ? chartPts[best.i - 1] : null;
+    if (!p) return;
+
+    const hx = document.getElementById("chartHoverX");
+    const hy = document.getElementById("chartHoverY");
+    const hd = document.getElementById("chartHoverDot");
+    if (hx) { hx.setAttribute("x1", best.x); hx.setAttribute("x2", best.x); hx.setAttribute("opacity", "0.75"); }
+    if (hy) { hy.setAttribute("y1", best.y); hy.setAttribute("y2", best.y); hy.setAttribute("opacity", "0.35"); }
+    if (hd) { hd.setAttribute("cx", best.x); hd.setAttribute("cy", best.y); hd.setAttribute("opacity", "1"); }
+
+    const tFull = p.ts ? new Date(p.ts * 1000).toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "--";
+    const dCps = prev && prev.cps != null && p.cps != null ? (Number(p.cps) - Number(prev.cps)) : null;
+    const dCpsTxt = dCps != null && Math.abs(dCps) > 1 ? ` <span class="${dCps >= 0 ? "pos" : "neg"}">(${dCps >= 0 ? "+" : ""}${fmt(dCps)})</span>` : "";
+
+    let rows = `
+      <div class="chart-tip-h"><span>${tFull}</span><span class="dim">#${best.i + 1}/${chartPts.length}</span></div>
+      <div class="chart-tip-row"><span>CPS</span><strong>${fmt(p.cps)}/s${dCpsTxt}</strong></div>
+      <div class="chart-tip-row"><span>Banka</span><strong>${fmt(p.cookies)}</strong></div>
+      <div class="chart-tip-row"><span>Hlasy (ty)</span><strong class="pos">${p.user ?? p.votes_total ?? "--"}</strong></div>
+    `;
+    if (p.rival != null || p.matyas != null) {
+      rows += `<div class="chart-tip-row"><span>Vojta / Matyáš</span><strong>${p.rival ?? "--"} / ${p.matyas ?? "--"}</strong></div>`;
+    }
+    if (p.bonus_cost != null) {
+      rows += `<div class="chart-tip-row"><span>Další hlas</span><strong>${fmt(p.bonus_cost)}</strong></div>`;
+    }
+    tip.innerHTML = rows;
+    tip.classList.add("show");
+
+    // Position tooltip near cursor, flip if close to right edge
+    const px = (best.x / meta.W) * rect.width;
+    const py = (best.y / meta.H) * rect.height;
+    const tipW = tip.offsetWidth || 190;
+    const tipH = tip.offsetHeight || 110;
+    const left = (px + tipW + 18 > rect.width) ? Math.max(6, px - tipW - 14) : (px + 14);
+    const top = Math.max(6, Math.min(rect.height - tipH - 6, py - tipH / 2));
+    tip.style.transform = `translate(${left.toFixed(0)}px, ${top.toFixed(0)}px)`;
+  }
+
+  function onLeave() {
+    tip.classList.remove("show");
+    ["chartHoverX", "chartHoverY", "chartHoverDot"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.setAttribute("opacity", "0");
+    });
+  }
+
+  svg.addEventListener("mousemove", e => onMove(e.clientX));
+  svg.addEventListener("touchmove", e => { if (e.touches[0]) onMove(e.touches[0].clientX); }, { passive: true });
+  svg.addEventListener("mouseleave", onLeave);
+  svg.addEventListener("touchend", onLeave);
+
+  document.getElementById("chMetricCps").onclick = () => {
+    chartMetric = "cps"; localStorage.setItem("vanoce_chart_metric", chartMetric);
+    if (myData) renderChart(myData.history || []);
+  };
+  document.getElementById("chMetricCookies").onclick = () => {
+    chartMetric = "cookies"; localStorage.setItem("vanoce_chart_metric", chartMetric);
+    if (myData) renderChart(myData.history || []);
+  };
+  document.getElementById("chMetricVotes").onclick = () => {
+    chartMetric = "votes"; localStorage.setItem("vanoce_chart_metric", chartMetric);
+    if (myData) renderChart(myData.history || []);
+  };
+  document.getElementById("chScaleBtn").onclick = () => {
+    if (chartMetric === "votes") return;
+    chartScale = chartScale === "log" ? "lin" : "log";
+    localStorage.setItem("vanoce_chart_scale", chartScale);
+    if (myData) renderChart(myData.history || []);
+  };
+})();
 
 // Fetch Vojta GitHub commit (uses token if available to avoid school IP 60/h limit)
 async function fetchVojtaGh() {
@@ -1099,7 +1951,22 @@ async function fetchVojtaGh() {
   } catch {}
 }
 
-// Fetch my Gist (API with token = 5000/h & 0 cache lag; raw URL without token = unlimited)
+function applyScreenshot(b64, meta) {
+  if (!b64 || !b64.startsWith("data:image/")) return;
+  const img = document.getElementById("shotImg");
+  img.src = b64;
+  img.style.display = "block";
+  document.getElementById("shotPlaceholder").style.display = "none";
+  document.getElementById("shotLightboxImg").src = b64;
+  if (meta) {
+    const kb = meta.bytes ? ` · ${(meta.bytes / 1024).toFixed(0)} KB` : "";
+    document.getElementById("shotMeta").textContent = `${meta.updated_str || ""}${kb}`;
+  } else {
+    document.getElementById("shotMeta").textContent = "Aktuální";
+  }
+}
+
+// Fetch my Gist (single API call with token = dashboard + screenshot together; raw URL without token = unlimited)
 async function fetchMine() {
   const gid = getGistIdOnly();
   if (!gid) {
@@ -1108,6 +1975,7 @@ async function fetchMine() {
     return;
   }
   const tok = (localStorage.getItem("vanoce_gh_token") || "").trim();
+  const t0 = performance.now();
   try {
     let data = null;
     if (tok) {
@@ -1118,6 +1986,10 @@ async function fetchMine() {
         const g = await r.json();
         const f = g.files && (g.files["dashboard.json"] || Object.values(g.files)[0]);
         if (f && f.content) data = JSON.parse(f.content);
+        const sFile = g.files?.["screenshot.txt"];
+        let mObj = null;
+        try { if (g.files?.["screenshot_meta.json"]?.content) mObj = JSON.parse(g.files["screenshot_meta.json"].content); } catch {}
+        if (sFile?.content) applyScreenshot(sFile.content, mObj);
       }
     }
     if (!data) {
@@ -1125,6 +1997,7 @@ async function fetchMine() {
       if (!r.ok) throw new Error("HTTP " + r.status);
       data = await r.json();
     }
+    lastFetchMs = Math.round(performance.now() - t0);
     if (!data || !data.status) {
       document.getElementById("liveDot").className = "dot warn";
       document.getElementById("liveText").textContent = `Gist připojen (${gid.slice(0, 8)}...), čekám na data z apolla`;
@@ -1214,25 +2087,45 @@ document.getElementById("btnSaveGist").onclick = () => {
   fetchVojtaGh();
 };
 
-// Smooth 200ms live cookie & countdown ticker
+// Smooth 100ms live cookie, progress bar & countdown ticker
 setInterval(() => {
   const rem = Math.max(0, (CONTEST_END_MS - Date.now()) / 1000);
   document.getElementById("contestCountdown").textContent = "Konec za " + fmtDur(rem);
   if (!myData || !myData.status) return;
   const d = myData.status;
   const dt = Math.max(0, Math.min(120, Date.now() / 1000 - (d.state_ts || d.ts || Date.now() / 1000)));
-  document.getElementById("heroCookies").textContent = fmtFull(Number(d.cookies || 0) + Number(d.cps || 0) * dt);
+  const liveCookies = Number(d.cookies || 0) + Number(d.cps || 0) * dt;
+  document.getElementById("heroCookies").textContent = fmtFull(liveCookies);
+  const res = Number(d.golden_reserve || 0);
+  if (res > 0) {
+    const rPct = Math.min(100, (liveCookies / res) * 100);
+    document.getElementById("resBar").style.width = rPct.toFixed(1) + "%";
+    document.getElementById("resPct").textContent = rPct.toFixed(0) + " %";
+  }
+  const tgt = d.plan?.target;
+  if (tgt && tgt.cookies_needed > 0) {
+    const pPct = Math.min(100, (liveCookies / tgt.cookies_needed) * 100);
+    document.getElementById("planBar").style.width = pPct.toFixed(1) + "%";
+    document.getElementById("planProg").textContent = pPct.toFixed(1) + " %";
+  }
+  const rb = d.rebirth_status;
+  if (rb && rb.cost > 0) {
+    const rbPct = Math.min(100, (liveCookies / rb.cost) * 100);
+    document.getElementById("rbBar").style.width = rbPct.toFixed(1) + "%";
+    document.getElementById("rbProgTxt").textContent = rbPct.toFixed(1) + " %";
+  }
   if (d.golden_in != null) {
     const gi = Math.max(0, Math.round(Number(d.golden_in) - dt));
     document.getElementById("goldenStat").textContent = gi <= 0 ? "Aktivní" : `za ${gi} s`;
   }
-}, 200);
+}, 100);
 
-// Fetch 30s lightweight screenshot from Gist
-async function fetchScreenshot() {
+// Fetch screenshot (only uses separate raw fetch if no token; with token fetchMine already loads it)
+async function fetchScreenshot(force = false) {
   const gid = getGistIdOnly();
   if (!gid) return;
   const tok = (localStorage.getItem("vanoce_gh_token") || "").trim();
+  if (tok && !force) return;
   try {
     let b64 = null, meta = null;
     if (tok) {
@@ -1251,23 +2144,22 @@ async function fetchScreenshot() {
       const rm = await fetch(`https://gist.githubusercontent.com/raw/${gid}/screenshot_meta.json?t=${Date.now()}`);
       if (rm.ok) meta = await rm.json();
     }
-    if (b64 && b64.startsWith("data:image/")) {
-      const img = document.getElementById("shotImg");
-      img.src = b64;
-      img.style.display = "block";
-      document.getElementById("shotPlaceholder").style.display = "none";
-      document.getElementById("shotLightboxImg").src = b64;
-      if (meta) {
-        const kb = meta.bytes ? ` · ${(meta.bytes / 1024).toFixed(0)} KB` : "";
-        document.getElementById("shotMeta").textContent = `${meta.updated_str || ""}${kb}`;
-      } else {
-        document.getElementById("shotMeta").textContent = "Aktuální";
-      }
-    }
+    applyScreenshot(b64, meta);
   } catch {}
 }
 
-document.getElementById("btnRefreshShot").onclick = fetchScreenshot;
+document.getElementById("modeNormal").onclick = () => applyViewMode("normal");
+document.getElementById("modeDetail").onclick = () => applyViewMode("detail");
+document.addEventListener("keydown", e => {
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+  if (e.key === "d" || e.key === "D") applyViewMode(viewMode === "detail" ? "normal" : "detail");
+});
+document.getElementById("btnCopyJson").onclick = () => {
+  const txt = document.getElementById("dRawJson").textContent || "";
+  navigator.clipboard?.writeText(txt).then(() => showToast("JSON zkopírován", "Snapshot telemetrie uložen do schránky."));
+};
+
+document.getElementById("btnRefreshShot").onclick = () => fetchScreenshot(true);
 document.getElementById("shotFrame").onclick = () => {
   if (document.getElementById("shotImg").style.display !== "none") {
     document.getElementById("shotLightbox").classList.add("open");
@@ -1275,11 +2167,12 @@ document.getElementById("shotFrame").onclick = () => {
 };
 document.getElementById("shotLightbox").onclick = () => document.getElementById("shotLightbox").classList.remove("open");
 
+applyViewMode(viewMode);
 fetchMine();
 fetchVojtaGh();
-fetchScreenshot();
+fetchScreenshot(false);
 setInterval(fetchMine, 15000);
-setInterval(fetchScreenshot, 10000);
+setInterval(() => fetchScreenshot(false), 30000);
 setInterval(fetchVojtaGh, 60000);
 </script>
 </body>
