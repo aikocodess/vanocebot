@@ -1429,8 +1429,13 @@
 
 <script>
 const DEFAULT_GIST_ID = "";
+const IS_AZURE_LIVE = location.protocol.startsWith("http") && !location.hostname.endsWith("github.io") && location.hostname !== "";
 const VOJTA_GH_API = "https://api.github.com/repos/Vojtik1112/vanoce-bot/commits/main";
 const CONTEST_END_MS = new Date("2026-12-23T12:00:00+01:00").getTime();
+(function(){
+  const s = new URLSearchParams(location.search).get("secret");
+  if (s) localStorage.setItem("vanoce_azure_secret", s.trim());
+})();
 
 let myData = null;
 let lbMode = "players";
@@ -2370,8 +2375,27 @@ function applyScreenshot(b64, meta) {
   }
 }
 
-// Fetch my Gist (single API call with token = dashboard + screenshot together; raw URL without token = unlimited)
+// Fetch my data (Azure Container Apps same-origin 3s live mode, or Secret Gist fallback)
 async function fetchMine() {
+  const t0 = performance.now();
+  if (IS_AZURE_LIVE) {
+    try {
+      const r = await fetch(`/api/state?t=${Date.now()}`, { cache: "no-store" });
+      if (!r.ok) {
+        document.getElementById("liveDot").className = "dot warn";
+        document.getElementById("liveText").textContent = r.status === 503 ? "Azure běží — čekám na první push z apolla" : `Azure HTTP ${r.status}`;
+        return;
+      }
+      const data = await r.json();
+      lastFetchMs = Math.round(performance.now() - t0);
+      if (!data || !data.status) return;
+      renderAll(data);
+    } catch (e) {
+      document.getElementById("liveDot").className = "dot err";
+      document.getElementById("liveText").textContent = `Chyba Azure API (${e.message})`;
+    }
+    return;
+  }
   const gid = getGistIdOnly();
   if (!gid) {
     document.getElementById("liveDot").className = "dot warn";
@@ -2379,7 +2403,6 @@ async function fetchMine() {
     return;
   }
   const tok = (localStorage.getItem("vanoce_gh_token") || "").trim();
-  const t0 = performance.now();
   try {
     let data = null;
     if (tok) {
@@ -2414,8 +2437,29 @@ async function fetchMine() {
   }
 }
 
-// Remote control via Secret Gist
+// Remote control via Azure Container App or Secret Gist
 async function sendRemoteCmd(payload, label) {
+  const cmd = Object.assign({ id: String(Date.now()), ts: Math.round(Date.now() / 1000) }, payload);
+  if (IS_AZURE_LIVE) {
+    const sec = (localStorage.getItem("vanoce_azure_secret") || localStorage.getItem("vanoce_gh_token") || "").trim();
+    try {
+      const r = await fetch("/api/command", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(sec ? { "X-Push-Secret": sec } : {}) },
+        body: JSON.stringify(cmd),
+      });
+      if (r.status === 401) {
+        showToast("Chybí Azure secret", "Vlož secret do Nastavení (pole token) nebo použij ?secret=...", "warn");
+        modal.classList.add("open");
+        return;
+      }
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      showToast("Příkaz odeslán", `${label} (apollo provede do 3 s)`);
+    } catch (e) {
+      showToast("Chyba odeslání", e.message, "warn");
+    }
+    return;
+  }
   const gid = getGistIdOnly();
   const tok = (localStorage.getItem("vanoce_gh_token") || "").trim();
   if (!gid || !tok) {
@@ -2423,7 +2467,6 @@ async function sendRemoteCmd(payload, label) {
     modal.classList.add("open");
     return;
   }
-  const cmd = Object.assign({ id: String(Date.now()), ts: Math.round(Date.now() / 1000) }, payload);
   try {
     const r = await fetch(`https://api.github.com/gists/${gid}`, {
       method: "PATCH",
@@ -2540,8 +2583,29 @@ setInterval(() => {
   }
 }, 100);
 
-// Fetch screenshot (only uses separate raw fetch if no token; with token fetchMine already loads it)
+// Fetch screenshot (Azure direct JPEG or Gist fallback)
 async function fetchScreenshot(force = false) {
+  if (IS_AZURE_LIVE) {
+    try {
+      const url = `/api/screenshot?t=${Date.now()}`;
+      const r = await fetch(url, { cache: "no-store" });
+      if (!r.ok) return;
+      const blob = await r.blob();
+      const objUrl = URL.createObjectURL(blob);
+      const img = document.getElementById("shotImg");
+      if (window._lastShotObjUrl) URL.revokeObjectURL(window._lastShotObjUrl);
+      window._lastShotObjUrl = objUrl;
+      img.src = objUrl;
+      img.style.display = "block";
+      document.getElementById("shotPlaceholder").style.display = "none";
+      document.getElementById("shotLightboxImg").src = objUrl;
+      let meta = null;
+      try { const h = r.headers.get("X-Shot-Meta"); if (h) meta = JSON.parse(h); } catch {}
+      const kb = meta?.bytes ? ` · ${(meta.bytes / 1024).toFixed(0)} KB` : "";
+      document.getElementById("shotMeta").textContent = `${meta?.updated_str || "Live"}${kb}`;
+    } catch {}
+    return;
+  }
   const gid = getGistIdOnly();
   if (!gid) return;
   const tok = (localStorage.getItem("vanoce_gh_token") || "").trim();
@@ -2610,11 +2674,15 @@ document.getElementById("shotLightbox").onclick = () => document.getElementById(
 
 updateSoundBtn();
 applyViewMode(viewMode);
+if (IS_AZURE_LIVE) {
+  const bc = document.getElementById("btnConfig");
+  if (bc) bc.textContent = "Nastavení";
+}
 fetchMine();
 fetchVojtaGh();
 fetchScreenshot(false);
-setInterval(fetchMine, 15000);
-setInterval(() => fetchScreenshot(false), 30000);
+setInterval(fetchMine, IS_AZURE_LIVE ? 3000 : 15000);
+setInterval(() => fetchScreenshot(false), IS_AZURE_LIVE ? 15000 : 30000);
 setInterval(fetchVojtaGh, 60000);
 </script>
 </body>
