@@ -734,6 +734,101 @@
   .dim { color: var(--text-3); font-size: 12px; }
   a.link { color: var(--text); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
   a.link:hover { text-decoration-color: var(--text); }
+
+  /* Live Race Bar */
+  .race-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 14px;
+    align-items: center;
+  }
+  @media (max-width: 900px) { .race-grid { grid-template-columns: 1fr; } }
+  .race-list { display: flex; flex-direction: column; gap: 7px; }
+  .race-row {
+    display: grid;
+    grid-template-columns: 24px 128px 1fr 74px;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .race-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-2); }
+  .race-row.me .race-name { color: #bbf7d0; font-weight: 600; }
+  .race-track {
+    height: 8px;
+    background: var(--surface-2);
+    border-radius: 99px;
+    overflow: hidden;
+    position: relative;
+  }
+  .race-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width .65s cubic-bezier(.22, 1, .36, 1);
+    background: #52525b;
+  }
+  .race-row.me .race-fill { background: var(--green); }
+  .race-row.rival .race-fill { background: var(--red); }
+  .race-row.matyas .race-fill { background: var(--amber); }
+
+  /* Exponential simulator slider */
+  .sim-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .sim-slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-2);
+  }
+  input[type="range"].sim-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 160px;
+    height: 5px;
+    background: var(--surface-2);
+    border-radius: 99px;
+    outline: none;
+    border: 1px solid var(--border);
+  }
+  input[type="range"].sim-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--green);
+    cursor: pointer;
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--green);
+  }
+
+  /* Shortcuts footer */
+  .kbd-bar {
+    margin-top: 20px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    font-size: 11.5px;
+    color: var(--text-3);
+  }
+  kbd {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-2);
+    margin-right: 3px;
+  }
 </style>
 </head>
 <body>
@@ -766,6 +861,7 @@
       <button class="btn" id="btnRestart">Restart</button>
       <button class="btn" id="btnSelfUpdate">Update bota</button>
       <div class="sep"></div>
+      <button class="btn" id="btnSound" type="button" title="Jemné syntetické zvuky při nákupech, rebirthech a hlasech (klávesa M)">Zvuk: OFF</button>
       <a class="btn" href="https://projekts.spst.cz/vanocni-soutez" target="_blank" rel="noopener">Soutěž</a>
       <button class="btn primary" id="btnConfig">Nastavení Gistu</button>
     </div>
@@ -826,6 +922,24 @@
       </div>
       <div class="kpi-val mono" id="fraudStat">0 / 1000</div>
       <div class="kpi-sub" id="fraudSub">Bez záznamů</div>
+    </div>
+  </section>
+
+  <!-- LIVE RACE BAR -->
+  <section class="mt">
+    <div class="panel" id="racePanel">
+      <div class="panel-head">
+        <span class="panel-title">Živý závod o 1. místo (Top 4 hráči & duel her)</span>
+        <span class="badge green mono" id="raceLeadBadge">--</span>
+      </div>
+      <div class="race-grid">
+        <div class="race-list" id="racePlayers">
+          <div class="dim">Načítám pořadí hráčů...</div>
+        </div>
+        <div class="race-list" id="raceProjects">
+          <div class="dim">Načítám duel her...</div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1020,6 +1134,35 @@
       </div>
     </section>
 
+    <!-- D5: EXPONENTIAL REBIRTH FORECAST SIMULATOR -->
+    <section class="mt detail-anim">
+      <div class="panel" id="simPanel">
+        <div class="sim-head">
+          <span class="panel-title">Exponenciální simulátor (1.3^N projekce do finále)</span>
+          <div class="sim-slider-wrap">
+            <span>Tempo rebirthu:</span>
+            <input type="range" class="sim-range" id="simPaceRange" min="8" max="45" step="1" value="25">
+            <strong class="mono" id="simPaceVal">25 min</strong>
+            <button class="btn" id="btnSimAuto" type="button">Auto tempo</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Milník</th>
+                <th class="num">Za jak dlouho</th>
+                <th class="num">Rebirthy</th>
+                <th class="num">Násobič (1.3^N)</th>
+                <th class="num">Růst oproti teď</th>
+              </tr>
+            </thead>
+            <tbody id="simTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <div class="section-divider">Standardní přehled</div>
   </div>
 
@@ -1206,6 +1349,14 @@
       </div>
     </div>
   </section>
+
+  <footer class="kbd-bar">
+    <span><kbd>D</kbd> Detailní mód</span>
+    <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Graf (CPS / Banka / Hlasy)</span>
+    <span><kbd>L</kbd> Log / Lin</span>
+    <span><kbd>M</kbd> Zvuk</span>
+    <span><kbd>R</kbd> Obnovit data</span>
+  </footer>
 </div>
 
 <div class="lightbox" id="shotLightbox">
@@ -1239,7 +1390,48 @@ let viewMode = localStorage.getItem("vanoce_view_mode") || "normal";
 let lastShopCounts = {};
 let lastDecisionTs = 0;
 let lastRebirths = null;
+let lastVotes = null;
+let lastGoldenClaimed = null;
 let lastVojtaSha = null;
+let soundEnabled = localStorage.getItem("vanoce_sound") === "1";
+let audioCtx = null;
+let simManualPace = null;
+
+function playSfx(kind) {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const notes = {
+      buy: [[520, 0.04, 0.05]],
+      golden: [[660, 0.06, 0.08], [880, 0.08, 0.09, 0.06]],
+      vote: [[587, 0.07, 0.08], [880, 0.11, 0.10, 0.07]],
+      rebirth: [[440, 0.08, 0.09], [554, 0.08, 0.09, 0.08], [659, 0.10, 0.11, 0.16], [880, 0.18, 0.12, 0.25]],
+      alert: [[330, 0.12, 0.10], [260, 0.14, 0.10, 0.13]],
+    }[kind] || [[520, 0.04, 0.04]];
+    for (const [freq, dur, vol, delay = 0] of notes) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = kind === "alert" ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(freq, now + delay);
+      gain.gain.setValueAtTime(0.0001, now + delay);
+      gain.gain.exponentialRampToValueAtTime(vol, now + delay + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + delay);
+      osc.stop(now + delay + dur + 0.02);
+    }
+  } catch {}
+}
+
+function updateSoundBtn() {
+  const b = document.getElementById("btnSound");
+  if (!b) return;
+  b.textContent = `Zvuk: ${soundEnabled ? "ON" : "OFF"}`;
+  b.className = "btn " + (soundEnabled ? "on" : "off");
+}
 let lastFetchMs = 0;
 let chartPts = [];
 let chartMetric = localStorage.getItem("vanoce_chart_metric") || "cps";
@@ -1436,8 +1628,21 @@ function renderAll(payload) {
   if (lastRebirths !== null && d.rebirths > lastRebirths) {
     showToast(`Rebirth #${d.rebirths} dokončen`, `Násobič x${d.rebirth_multiplier}, body stromu: ${d.rebirth_points}`);
     flashPanel("panelRebirth");
+    playSfx("rebirth");
   }
   if (d.rebirths != null) lastRebirths = d.rebirths;
+
+  const curVotes = meP ? meP.votes : (d.votes_total ?? null);
+  if (lastVotes !== null && curVotes !== null && curVotes > lastVotes) {
+    showToast("Nový hlas připsán!", `Celkem ${curVotes} hlasů (PixelHop)`);
+    playSfx("vote");
+  }
+  if (curVotes != null) lastVotes = curVotes;
+
+  if (lastGoldenClaimed !== null && (d.golden_claimed || 0) > lastGoldenClaimed) {
+    playSfx("golden");
+  }
+  if (d.golden_claimed != null) lastGoldenClaimed = d.golden_claimed;
 
   // Decision feed
   const decs = (d.recent_decisions || []).slice().reverse();
@@ -1447,6 +1652,7 @@ function renderAll(payload) {
     if (lastDecisionTs > 0 && newest.ts > lastDecisionTs) {
       showToast(newest.type === "target" ? "Nový cíl nákupu" : "Nákup proveden", newest.summary, newest.type === "target" ? "warn" : "ok");
       flashPanel("panelCookies");
+      if (newest.type === "buy") playSfx("buy");
     }
     lastDecisionTs = Math.max(lastDecisionTs, newest.ts || 0);
     document.getElementById("decisionFeed").innerHTML = decs.map(ev => {
@@ -1470,8 +1676,101 @@ function renderAll(payload) {
   document.getElementById("techList").innerHTML = techs.map(t => `<span class="chip mono">${esc(t)}</span>`).join("");
 
   renderSpiesAndLb(lb, d, hist);
+  renderRaceBar(lb, d);
   renderChart(hist);
   if (viewMode === "detail") renderDetail(payload);
+}
+
+function renderRaceBar(lb, d) {
+  const players = (lb.players || []).slice(0, 4);
+  const projs = (lb.projects || []).slice(0, 4);
+  const myId = String(d.user_id || "66");
+  const maxP = Math.max(...players.map(p => Number(p.votes || 0)), 1);
+  const meP = players.find(p => String(p.id) === myId);
+  const rivalP = players.find(p => String(p.id) === "59");
+  const badge = document.getElementById("raceLeadBadge");
+  if (meP && rivalP && badge) {
+    const diff = meP.votes - rivalP.votes;
+    badge.textContent = diff > 0 ? `#${meP.rank} · +${diff} před Vojtou` : diff < 0 ? `#${meP.rank} · ${diff} na Vojtu` : `#${meP.rank} · Remíza`;
+    badge.className = "badge mono " + (diff >= 0 ? "green" : "amber");
+  }
+  const rp = document.getElementById("racePlayers");
+  if (rp && players.length) {
+    rp.innerHTML = players.map(p => {
+      const id = String(p.id);
+      const cls = id === myId ? "me" : id === "59" ? "rival" : id === "1" ? "matyas" : "";
+      const w = Math.max(4, (100 * Number(p.votes || 0) / maxP)).toFixed(1);
+      return `<div class="race-row ${cls}">
+        <span class="mono dim">#${p.rank}</span>
+        <span class="race-name">${esc(p.name)}${id === myId ? " (ty)" : ""}</span>
+        <div class="race-track"><div class="race-fill" style="width:${w}%"></div></div>
+        <span class="mono" style="text-align:right">${p.votes} hl.</span>
+      </div>`;
+    }).join("");
+  }
+  const rpr = document.getElementById("raceProjects");
+  const maxPr = Math.max(...projs.map(p => Number(p.votes || 0)), 1);
+  const tgtId = String(d.vote_target || "39");
+  if (rpr && projs.length) {
+    rpr.innerHTML = projs.map(p => {
+      const id = String(p.id);
+      const cls = id === tgtId ? "me" : id === "19" ? "matyas" : "";
+      const w = Math.max(4, (100 * Number(p.votes || 0) / maxPr)).toFixed(1);
+      return `<div class="race-row ${cls}">
+        <span class="mono dim">#${p.rank}</span>
+        <span class="race-name">${esc(p.name)}</span>
+        <div class="race-track"><div class="race-fill" style="width:${w}%"></div></div>
+        <span class="mono" style="text-align:right">${p.votes} hl.</span>
+      </div>`;
+    }).join("");
+  }
+}
+
+function fmtMult(m) {
+  if (!isFinite(m) || m >= 1e300) return "∞";
+  if (m >= 1e12) return "×" + m.toExponential(2);
+  if (m >= 1e6) return "×" + fmt(m);
+  if (m >= 100) return "×" + Math.round(m).toLocaleString("cs-CZ");
+  return "×" + m.toFixed(2);
+}
+
+function renderSimulator(payload) {
+  const d = payload?.status || {};
+  const rbHist = payload?.rebirth_history || [];
+  const curRb = Number(d.rebirths || 0);
+  const curMult = Math.max(1, Number(d.rebirth_multiplier || 1));
+  const recentDurs = rbHist.slice(-5).map(r => Number(r.duration_sec || 0)).filter(x => x >= 120);
+  const learnedMin = recentDurs.length ? Math.round((recentDurs.reduce((a, b) => a + b, 0) / recentDurs.length) / 60) : 25;
+  const slider = document.getElementById("simPaceRange");
+  const paceMin = simManualPace != null ? simManualPace : Math.max(8, Math.min(45, learnedMin));
+  if (slider && simManualPace == null) slider.value = String(paceMin);
+  document.getElementById("simPaceVal").textContent = `${paceMin} min/rb`;
+
+  const nowMs = Date.now();
+  const finaleStartMs = new Date("2026-12-22T12:00:00+01:00").getTime();
+  const autoStopMs = CONTEST_END_MS - 48 * 3600000;
+  const rows = [
+    { label: "Za +6 hodin", sec: 6 * 3600 },
+    { label: "Za +12 hodin", sec: 12 * 3600 },
+    { label: "Za +24 hodin", sec: 24 * 3600 },
+    { label: "Konec auto-rebirthu (48 h před koncem)", sec: Math.max(0, (autoStopMs - nowMs) / 1000) },
+    { label: "Start 2× Finále (22. 12. 12:00)", sec: Math.max(0, (finaleStartMs - nowMs) / 1000) },
+  ];
+  const tb = document.getElementById("simTableBody");
+  if (!tb) return;
+  tb.innerHTML = rows.map(r => {
+    const addRb = Math.floor(r.sec / (paceMin * 60));
+    const totRb = curRb + addRb;
+    const mult = curMult * Math.pow(1.3, addRb);
+    const ratio = mult / curMult;
+    return `<tr>
+      <td>${esc(r.label)}</td>
+      <td class="num mono">${fmtDur(r.sec)}</td>
+      <td class="num mono">${totRb}× <span class="pos">(+${addRb})</span></td>
+      <td class="num mono pos">${fmtMult(mult)}</td>
+      <td class="num mono">${fmtMult(ratio)}</td>
+    </tr>`;
+  }).join("");
 }
 
 function renderDetail(payload) {
@@ -1651,6 +1950,7 @@ function renderDetail(payload) {
     rebirth_status: d.rebirth_status,
   };
   document.getElementById("dRawJson").textContent = JSON.stringify(snap, null, 2);
+  renderSimulator(payload);
 }
 
 function flashPanel(id) {
@@ -1964,6 +2264,7 @@ async function fetchVojtaGh() {
     document.getElementById("spy1Gh").innerHTML = `<a class="link mono" href="${esc(c.html_url)}" target="_blank" rel="noopener">${esc(sha)}</a> ${esc(msg)} <span class="dim">(${esc(dt)})</span>`;
     if (lastVojtaSha && lastVojtaSha !== c.sha) {
       showToast("Vojtěch pushnul nový commit", `${sha}: ${msg}`, "warn");
+      playSfx("alert");
     }
     lastVojtaSha = c.sha;
   } catch {}
@@ -2176,9 +2477,30 @@ async function fetchScreenshot(force = false) {
 
 document.getElementById("modeNormal").onclick = () => applyViewMode("normal");
 document.getElementById("modeDetail").onclick = () => applyViewMode("detail");
+document.getElementById("btnSound").onclick = () => {
+  soundEnabled = !soundEnabled;
+  localStorage.setItem("vanoce_sound", soundEnabled ? "1" : "0");
+  updateSoundBtn();
+  if (soundEnabled) playSfx("vote");
+};
+document.getElementById("simPaceRange").oninput = e => {
+  simManualPace = Number(e.target.value);
+  if (myData) renderSimulator(myData);
+};
+document.getElementById("btnSimAuto").onclick = () => {
+  simManualPace = null;
+  if (myData) renderSimulator(myData);
+};
 document.addEventListener("keydown", e => {
   if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
-  if (e.key === "d" || e.key === "D") applyViewMode(viewMode === "detail" ? "normal" : "detail");
+  const k = (e.key || "").toLowerCase();
+  if (k === "d") applyViewMode(viewMode === "detail" ? "normal" : "detail");
+  else if (k === "m") document.getElementById("btnSound").click();
+  else if (k === "r") { fetchMine(); showToast("Obnovuji data", "Stahuji čerstvý stav z Gistu..."); }
+  else if (k === "1") document.getElementById("chMetricCps").click();
+  else if (k === "2") document.getElementById("chMetricCookies").click();
+  else if (k === "3") document.getElementById("chMetricVotes").click();
+  else if (k === "l") document.getElementById("chScaleBtn").click();
 });
 document.getElementById("btnCopyJson").onclick = () => {
   const txt = document.getElementById("dRawJson").textContent || "";
@@ -2193,6 +2515,7 @@ document.getElementById("shotFrame").onclick = () => {
 };
 document.getElementById("shotLightbox").onclick = () => document.getElementById("shotLightbox").classList.remove("open");
 
+updateSoundBtn();
 applyViewMode(viewMode);
 fetchMine();
 fetchVojtaGh();
