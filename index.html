@@ -385,23 +385,30 @@
   @keyframes tOut { to { opacity: 0; transform: translateX(12px); } }
 
   /* Screenshot panel & lightbox */
-  .shot-frame {
-    width: 100%;
-    min-height: 220px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    overflow: hidden;
-    display: grid;
-    place-items: center;
-    cursor: zoom-in;
+  .shot-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 6px 0 2px;
   }
+  .shot-frame {
+    display: inline-block;
+    max-width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 6px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    cursor: zoom-in;
+    transition: border-color .2s;
+  }
+  .shot-frame:hover { border-color: var(--text-3); }
   .shot-frame img {
-    width: 100%;
-    height: auto;
-    max-height: 820px;
-    object-fit: contain;
     display: block;
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    max-height: 760px;
+    border-radius: 6px;
   }
   .lightbox {
     position: fixed;
@@ -718,9 +725,11 @@
           <button class="btn" id="btnRefreshShot">Obnovit</button>
         </div>
       </div>
-      <div class="shot-frame" id="shotFrame">
-        <span class="dim" id="shotPlaceholder">Zatím žádný snímek. Na apollu je potřeba screenshotter.py a Playwright.</span>
-        <img id="shotImg" alt="Snímek soutěžní stránky" style="display:none">
+      <div class="shot-wrap">
+        <div class="shot-frame" id="shotFrame">
+          <span class="dim" id="shotPlaceholder" style="display:block;padding:48px 24px">Zatím žádný snímek. Na apollu je potřeba screenshotter.py a Playwright.</span>
+          <img id="shotImg" alt="Snímek soutěžní stránky" style="display:none">
+        </div>
       </div>
     </div>
   </section>
