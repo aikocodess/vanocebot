@@ -711,7 +711,7 @@
   <section class="mt">
     <div class="panel">
       <div class="panel-head">
-        <span class="panel-title">Živý snímek stránky (light režim, každých 30 s)</span>
+        <span class="panel-title">Živý snímek stránky (light režim, každých 10 s)</span>
         <div style="display:flex;align-items:center;gap:8px">
           <span class="badge mono" id="shotMeta">Čekám na snímek</span>
           <button class="btn" id="btnRefreshShot">Obnovit</button>
@@ -1269,7 +1269,7 @@ fetchMine();
 fetchVojtaGh();
 fetchScreenshot();
 setInterval(fetchMine, 15000);
-setInterval(fetchScreenshot, 30000);
+setInterval(fetchScreenshot, 10000);
 setInterval(fetchVojtaGh, 60000);
 </script>
 </body>
