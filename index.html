@@ -816,191 +816,7 @@
     </div>
   </section>
 
-  <!-- ROW 2: PLAN + REBIRTH -->
-  <section class="grid g-2 mt">
-    <div class="panel" id="panelPlan">
-      <div class="panel-head">
-        <span class="panel-title">Další nákup</span>
-        <span class="badge amber" id="planTag">Čekání</span>
-      </div>
-      <div style="font-size:18px;font-weight:600" id="planName">--</div>
-      <div class="dim" style="margin-top:3px" id="planReason">Čekám na data z bota.</div>
-      <div class="bar-meta">
-        <span>Postup</span>
-        <span class="mono" id="planProg">0 %</span>
-      </div>
-      <div class="bar"><div class="bar-fill" id="planBar"></div></div>
-      <div class="kv-grid cols-4">
-        <div class="kv"><div class="k">ETA</div><div class="v mono" id="planEta">--</div></div>
-        <div class="kv"><div class="k">Návratnost</div><div class="v mono" id="planPayback">--</div></div>
-        <div class="kv"><div class="k">Cena</div><div class="v mono" id="planCost">--</div></div>
-        <div class="kv"><div class="k">Zisk eff CPS</div><div class="v mono pos" id="planGain">--</div></div>
-      </div>
-    </div>
-
-    <div class="panel" id="panelRebirth">
-      <div class="panel-head">
-        <span class="panel-title">Rebirth predikce</span>
-        <span class="badge" id="rbMultPill">0x · x1.0</span>
-      </div>
-      <div style="font-size:18px;font-weight:600" class="mono" id="rbEtaMain">--</div>
-      <div class="dim" style="margin-top:3px" id="rbSource">--</div>
-      <div class="bar-meta">
-        <span id="rbStateTxt">--</span>
-        <span class="mono" id="rbProgTxt">0 %</span>
-      </div>
-      <div class="bar"><div class="bar-fill green" id="rbBar"></div></div>
-      <div class="kv-grid cols-4">
-        <div class="kv"><div class="k">Cena</div><div class="v mono" id="rbCost">--</div></div>
-        <div class="kv"><div class="k">Zisk bodů</div><div class="v mono" id="rbGain">--</div></div>
-        <div class="kv"><div class="k">Délka běhu</div><div class="v mono" id="rbRunAge">--</div></div>
-        <div class="kv"><div class="k">Odhad celkem</div><div class="v mono" id="rbTotalEst">--</div></div>
-      </div>
-      <div class="chips" id="rbHistChips"></div>
-    </div>
-  </section>
-
-  <!-- ROW 3: CHART + ACTIVITY LOG -->
-  <section class="grid g-2-wide mt">
-    <div class="panel">
-      <div class="panel-head">
-        <span class="panel-title">Vývoj v čase</span>
-        <div class="chart-controls">
-          <button class="btn on" id="chMetricCps" type="button">CPS</button>
-          <button class="btn" id="chMetricCookies" type="button">Banka</button>
-          <button class="btn" id="chMetricVotes" type="button">Hlasy</button>
-          <div class="sep" style="height:14px"></div>
-          <button class="btn" id="chScaleBtn" type="button" title="Přepnout lineární / logaritmické měřítko">Měřítko: Log</button>
-          <span class="badge mono" id="chartPeak">Max: --</span>
-        </div>
-      </div>
-      <div class="chart-wrap" id="chartWrap">
-        <div class="chart-tip mono" id="chartTip"></div>
-        <svg class="chart" id="cpsChart" viewBox="0 0 680 240"></svg>
-      </div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-head">
-        <span class="panel-title">Záznam nákupů a rozhodnutí</span>
-        <span class="badge" id="feedCount">0 událostí</span>
-      </div>
-      <div class="feed" id="decisionFeed">
-        <div class="dim">Zatím bez událostí.</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ROW 4: ALL 3 SPIES SIDE BY SIDE -->
-  <section class="grid g-3 mt">
-    <div class="panel">
-      <div class="panel-head">
-        <span class="panel-title">Soupeř 1 — Vojtěch Novák (vojtikkk)</span>
-        <span class="badge" id="spy1Badge">Žebříček + GitHub</span>
-      </div>
-      <div class="kv-grid">
-        <div class="kv"><div class="k">Hlasy</div><div class="v mono" id="spy1Votes">--</div></div>
-        <div class="kv"><div class="k">Rozdíl proti tobě</div><div class="v mono" id="spy1Gap">--</div></div>
-        <div class="kv"><div class="k">Tempo</div><div class="v mono" id="spy1Rate">--</div></div>
-        <div class="kv"><div class="k">Odhad předběhnutí</div><div class="v mono" id="spy1Catch">--</div></div>
-      </div>
-      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:12px">
-        <span class="dim">Poslední commit (Vojtik1112/vanoce-bot):</span>
-        <div style="margin-top:3px" id="spy1Gh">Kontroluji GitHub...</div>
-      </div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-head">
-        <span class="panel-title">Soupeř 2 — Matyáš Odehnal (lokkisan)</span>
-        <span class="badge">/people/1</span>
-      </div>
-      <div class="kv-grid">
-        <div class="kv"><div class="k">Hlasy</div><div class="v mono" id="spy2Votes">--</div></div>
-        <div class="kv"><div class="k">Rozdíl proti tobě</div><div class="v mono" id="spy2Gap">--</div></div>
-        <div class="kv"><div class="k">Tempo</div><div class="v mono" id="spy2Rate">--</div></div>
-        <div class="kv"><div class="k">Odhad předběhnutí</div><div class="v mono" id="spy2Catch">--</div></div>
-      </div>
-      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:12px">
-        <span class="dim">Duel her (CodeBreaker vs PixelHop):</span>
-        <div style="margin-top:3px" class="mono" id="spy2Duel">--</div>
-      </div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-head">
-        <span class="panel-title">Soupeř 3 — Vojtix (vojtix)</span>
-        <span class="badge">/people/12</span>
-      </div>
-      <div class="kv-grid">
-        <div class="kv"><div class="k">Hlasy</div><div class="v mono" id="spy3Votes">--</div></div>
-        <div class="kv"><div class="k">Rozdíl proti tobě</div><div class="v mono" id="spy3Gap">--</div></div>
-        <div class="kv"><div class="k">Tempo</div><div class="v mono" id="spy3Rate">--</div></div>
-        <div class="kv"><div class="k">Odhad na konci</div><div class="v mono" id="spy3End">--</div></div>
-      </div>
-      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:12px">
-        <span class="dim">Zdroj:</span>
-        <div style="margin-top:3px" class="muted">Živý žebříček soutěže a historie.</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ROW 5: BUILDINGS/TECH + LEADERBOARDS -->
-  <section class="grid g-2 mt">
-    <div class="panel">
-      <div class="panel-head">
-        <span class="panel-title">Budovy a tech vylepšení</span>
-        <span class="badge mono" id="techCount">0 techů</span>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Budova</th><th class="num">Počet</th><th class="num">Další cena</th></tr>
-          </thead>
-          <tbody id="shopTable"></tbody>
-        </table>
-      </div>
-      <div class="chips" id="techList"></div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-head">
-        <span class="panel-title">Žebříčky</span>
-        <div style="display:flex;gap:4px">
-          <button class="btn on" id="lbTabPlayers">Hráči</button>
-          <button class="btn" id="lbTabProjects">Hry</button>
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th style="width:36px">#</th><th>Název</th><th class="num">Hlasy</th></tr>
-          </thead>
-          <tbody id="lbBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-  <!-- ROW 6: LIVE SCREENSHOT -->
-  <section class="mt">
-    <div class="panel">
-      <div class="panel-head">
-        <span class="panel-title">Živý snímek stránky (light režim)</span>
-        <div style="display:flex;align-items:center;gap:8px">
-          <span class="badge mono" id="shotMeta">Čekám na snímek</span>
-          <button class="btn" id="btnRefreshShot">Obnovit</button>
-        </div>
-      </div>
-      <div class="shot-wrap">
-        <div class="shot-frame" id="shotFrame">
-          <span class="dim" id="shotPlaceholder" style="display:block;padding:48px 24px">Zatím žádný snímek. Na apollu je potřeba screenshotter.py a Playwright.</span>
-          <img id="shotImg" alt="Snímek soutěžní stránky" style="display:none">
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- DETAILED MODE SECTION -->
+  <!-- DETAILED MODE SECTION (immediately visible right under KPI strip!) -->
   <div class="detail-only" id="detailSection">
     <div class="section-divider">Detailní mód — výpočty enginu, ROI a hluboká telemetrie</div>
 
@@ -1190,7 +1006,193 @@
         <pre class="json-box mono" id="dRawJson">{}</pre>
       </div>
     </section>
+
+    <div class="section-divider">Standardní přehled</div>
   </div>
+
+  <!-- ROW 2: PLAN + REBIRTH -->
+  <section class="grid g-2 mt">
+    <div class="panel" id="panelPlan">
+      <div class="panel-head">
+        <span class="panel-title">Další nákup</span>
+        <span class="badge amber" id="planTag">Čekání</span>
+      </div>
+      <div style="font-size:18px;font-weight:600" id="planName">--</div>
+      <div class="dim" style="margin-top:3px" id="planReason">Čekám na data z bota.</div>
+      <div class="bar-meta">
+        <span>Postup</span>
+        <span class="mono" id="planProg">0 %</span>
+      </div>
+      <div class="bar"><div class="bar-fill" id="planBar"></div></div>
+      <div class="kv-grid cols-4">
+        <div class="kv"><div class="k">ETA</div><div class="v mono" id="planEta">--</div></div>
+        <div class="kv"><div class="k">Návratnost</div><div class="v mono" id="planPayback">--</div></div>
+        <div class="kv"><div class="k">Cena</div><div class="v mono" id="planCost">--</div></div>
+        <div class="kv"><div class="k">Zisk eff CPS</div><div class="v mono pos" id="planGain">--</div></div>
+      </div>
+    </div>
+
+    <div class="panel" id="panelRebirth">
+      <div class="panel-head">
+        <span class="panel-title">Rebirth predikce</span>
+        <span class="badge" id="rbMultPill">0x · x1.0</span>
+      </div>
+      <div style="font-size:18px;font-weight:600" class="mono" id="rbEtaMain">--</div>
+      <div class="dim" style="margin-top:3px" id="rbSource">--</div>
+      <div class="bar-meta">
+        <span id="rbStateTxt">--</span>
+        <span class="mono" id="rbProgTxt">0 %</span>
+      </div>
+      <div class="bar"><div class="bar-fill green" id="rbBar"></div></div>
+      <div class="kv-grid cols-4">
+        <div class="kv"><div class="k">Cena</div><div class="v mono" id="rbCost">--</div></div>
+        <div class="kv"><div class="k">Zisk bodů</div><div class="v mono" id="rbGain">--</div></div>
+        <div class="kv"><div class="k">Délka běhu</div><div class="v mono" id="rbRunAge">--</div></div>
+        <div class="kv"><div class="k">Odhad celkem</div><div class="v mono" id="rbTotalEst">--</div></div>
+      </div>
+      <div class="chips" id="rbHistChips"></div>
+    </div>
+  </section>
+
+  <!-- ROW 3: CHART + ACTIVITY LOG -->
+  <section class="grid g-2-wide mt">
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">Vývoj v čase</span>
+        <div class="chart-controls">
+          <button class="btn on" id="chMetricCps" type="button">CPS</button>
+          <button class="btn" id="chMetricCookies" type="button">Banka</button>
+          <button class="btn" id="chMetricVotes" type="button">Hlasy</button>
+          <div class="sep" style="height:14px"></div>
+          <button class="btn" id="chScaleBtn" type="button" title="Přepnout lineární / logaritmické měřítko">Měřítko: Log</button>
+          <span class="badge mono" id="chartPeak">Max: --</span>
+        </div>
+      </div>
+      <div class="chart-wrap" id="chartWrap">
+        <div class="chart-tip mono" id="chartTip"></div>
+        <svg class="chart" id="cpsChart" viewBox="0 0 680 240"></svg>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">Záznam nákupů a rozhodnutí</span>
+        <span class="badge" id="feedCount">0 událostí</span>
+      </div>
+      <div class="feed" id="decisionFeed">
+        <div class="dim">Zatím bez událostí.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROW 4: ALL 3 SPIES SIDE BY SIDE -->
+  <section class="grid g-3 mt">
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">Soupeř 1 — Vojtěch Novák (vojtikkk)</span>
+        <span class="badge" id="spy1Badge">Žebříček + GitHub</span>
+      </div>
+      <div class="kv-grid">
+        <div class="kv"><div class="k">Hlasy</div><div class="v mono" id="spy1Votes">--</div></div>
+        <div class="kv"><div class="k">Rozdíl proti tobě</div><div class="v mono" id="spy1Gap">--</div></div>
+        <div class="kv"><div class="k">Tempo</div><div class="v mono" id="spy1Rate">--</div></div>
+        <div class="kv"><div class="k">Odhad předběhnutí</div><div class="v mono" id="spy1Catch">--</div></div>
+      </div>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:12px">
+        <span class="dim">Poslední commit (Vojtik1112/vanoce-bot):</span>
+        <div style="margin-top:3px" id="spy1Gh">Kontroluji GitHub...</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">Soupeř 2 — Matyáš Odehnal (lokkisan)</span>
+        <span class="badge">/people/1</span>
+      </div>
+      <div class="kv-grid">
+        <div class="kv"><div class="k">Hlasy</div><div class="v mono" id="spy2Votes">--</div></div>
+        <div class="kv"><div class="k">Rozdíl proti tobě</div><div class="v mono" id="spy2Gap">--</div></div>
+        <div class="kv"><div class="k">Tempo</div><div class="v mono" id="spy2Rate">--</div></div>
+        <div class="kv"><div class="k">Odhad předběhnutí</div><div class="v mono" id="spy2Catch">--</div></div>
+      </div>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:12px">
+        <span class="dim">Duel her (CodeBreaker vs PixelHop):</span>
+        <div style="margin-top:3px" class="mono" id="spy2Duel">--</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">Soupeř 3 — Vojtix (vojtix)</span>
+        <span class="badge">/people/12</span>
+      </div>
+      <div class="kv-grid">
+        <div class="kv"><div class="k">Hlasy</div><div class="v mono" id="spy3Votes">--</div></div>
+        <div class="kv"><div class="k">Rozdíl proti tobě</div><div class="v mono" id="spy3Gap">--</div></div>
+        <div class="kv"><div class="k">Tempo</div><div class="v mono" id="spy3Rate">--</div></div>
+        <div class="kv"><div class="k">Odhad na konci</div><div class="v mono" id="spy3End">--</div></div>
+      </div>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:12px">
+        <span class="dim">Zdroj:</span>
+        <div style="margin-top:3px" class="muted">Živý žebříček soutěže a historie.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROW 5: BUILDINGS/TECH + LEADERBOARDS -->
+  <section class="grid g-2 mt">
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">Budovy a tech vylepšení</span>
+        <span class="badge mono" id="techCount">0 techů</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Budova</th><th class="num">Počet</th><th class="num">Další cena</th></tr>
+          </thead>
+          <tbody id="shopTable"></tbody>
+        </table>
+      </div>
+      <div class="chips" id="techList"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">Žebříčky</span>
+        <div style="display:flex;gap:4px">
+          <button class="btn on" id="lbTabPlayers">Hráči</button>
+          <button class="btn" id="lbTabProjects">Hry</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th style="width:36px">#</th><th>Název</th><th class="num">Hlasy</th></tr>
+          </thead>
+          <tbody id="lbBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <!-- ROW 6: LIVE SCREENSHOT -->
+  <section class="mt">
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">Živý snímek stránky (light režim)</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="badge mono" id="shotMeta">Čekám na snímek</span>
+          <button class="btn" id="btnRefreshShot">Obnovit</button>
+        </div>
+      </div>
+      <div class="shot-wrap">
+        <div class="shot-frame" id="shotFrame">
+          <span class="dim" id="shotPlaceholder" style="display:block;padding:48px 24px">Zatím žádný snímek. Na apollu je potřeba screenshotter.py a Playwright.</span>
+          <img id="shotImg" alt="Snímek soutěžní stránky" style="display:none">
+        </div>
+      </div>
+    </div>
+  </section>
 </div>
 
 <div class="lightbox" id="shotLightbox">
