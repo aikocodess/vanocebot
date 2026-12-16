@@ -384,6 +384,42 @@
   @keyframes tIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @keyframes tOut { to { opacity: 0; transform: translateX(12px); } }
 
+  /* Screenshot panel & lightbox */
+  .shot-frame {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    cursor: zoom-in;
+  }
+  .shot-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.88);
+    display: none;
+    place-items: center;
+    z-index: 150;
+    padding: 20px;
+    cursor: zoom-out;
+  }
+  .lightbox.open { display: grid; }
+  .lightbox img {
+    max-width: 96vw;
+    max-height: 92vh;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+  }
+
   /* Modal */
   .modal-bg {
     position: fixed;
@@ -671,6 +707,26 @@
       </div>
     </div>
   </section>
+  <!-- ROW 6: LIVE SCREENSHOT (30s LIGHT) -->
+  <section class="mt">
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">Živý snímek stránky (light režim, každých 30 s)</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="badge mono" id="shotMeta">Čekám na snímek</span>
+          <button class="btn" id="btnRefreshShot">Obnovit</button>
+        </div>
+      </div>
+      <div class="shot-frame" id="shotFrame">
+        <span class="dim" id="shotPlaceholder">Zatím žádný snímek. Na apollu je potřeba screenshotter.py a Playwright.</span>
+        <img id="shotImg" alt="Snímek soutěžní stránky" style="display:none">
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="lightbox" id="shotLightbox">
+  <img id="shotLightboxImg" alt="Zvětšený snímek">
 </div>
 
 <!-- CONFIG MODAL -->
@@ -1162,9 +1218,58 @@ setInterval(() => {
   }
 }, 200);
 
+// Fetch 30s lightweight screenshot from Gist
+async function fetchScreenshot() {
+  const gid = getGistIdOnly();
+  if (!gid) return;
+  const tok = (localStorage.getItem("vanoce_gh_token") || "").trim();
+  try {
+    let b64 = null, meta = null;
+    if (tok) {
+      const r = await fetch(`https://api.github.com/gists/${gid}?t=${Date.now()}`, {
+        headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${tok}` }
+      });
+      if (r.ok) {
+        const g = await r.json();
+        if (g.files?.["screenshot.txt"]?.content) b64 = g.files["screenshot.txt"].content;
+        if (g.files?.["screenshot_meta.json"]?.content) meta = JSON.parse(g.files["screenshot_meta.json"].content);
+      }
+    }
+    if (!b64) {
+      const r = await fetch(`https://gist.githubusercontent.com/raw/${gid}/screenshot.txt?t=${Date.now()}`);
+      if (r.ok) b64 = await r.text();
+      const rm = await fetch(`https://gist.githubusercontent.com/raw/${gid}/screenshot_meta.json?t=${Date.now()}`);
+      if (rm.ok) meta = await rm.json();
+    }
+    if (b64 && b64.startsWith("data:image/")) {
+      const img = document.getElementById("shotImg");
+      img.src = b64;
+      img.style.display = "block";
+      document.getElementById("shotPlaceholder").style.display = "none";
+      document.getElementById("shotLightboxImg").src = b64;
+      if (meta) {
+        const kb = meta.bytes ? ` · ${(meta.bytes / 1024).toFixed(0)} KB` : "";
+        document.getElementById("shotMeta").textContent = `${meta.updated_str || ""}${kb}`;
+      } else {
+        document.getElementById("shotMeta").textContent = "Aktuální";
+      }
+    }
+  } catch {}
+}
+
+document.getElementById("btnRefreshShot").onclick = fetchScreenshot;
+document.getElementById("shotFrame").onclick = () => {
+  if (document.getElementById("shotImg").style.display !== "none") {
+    document.getElementById("shotLightbox").classList.add("open");
+  }
+};
+document.getElementById("shotLightbox").onclick = () => document.getElementById("shotLightbox").classList.remove("open");
+
 fetchMine();
 fetchVojtaGh();
+fetchScreenshot();
 setInterval(fetchMine, 15000);
+setInterval(fetchScreenshot, 30000);
 setInterval(fetchVojtaGh, 60000);
 </script>
 </body>
