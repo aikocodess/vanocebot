@@ -315,6 +315,7 @@
       <button class="tab" data-view="lb">🏆 Žebříčky</button>
     </nav>
     <div class="hdr-actions">
+      <a class="btn" href="https://projekts.spst.cz/vanocni-soutez" target="_blank" style="text-decoration:none">🎄 Soutěž</a>
       <button class="btn" id="btnTestFx" title="Ukázka animace nákupu">✨ Test animace</button>
       <button class="btn primary" id="btnConfig">⚙️ Připojit Gist</button>
     </div>
@@ -429,6 +430,14 @@
         <div class="card-head">
           <span class="card-title">⚡ Živý feed nákupů & rozhodnutí</span>
           <span class="pill" id="controlPill">Nákupy: – | Turbo: –</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px" id="ctrlBar">
+          <button class="btn" id="btnToggleBuy">🛒 Nákupy: –</button>
+          <button class="btn" id="btnToggleTurbo">⚡ Turbo: –</button>
+          <button class="btn" id="btnToggleAutoRb">🤖 Auto-RB: –</button>
+          <button class="btn" id="btnRebirthGo">🔁 Rebirth GO</button>
+          <button class="btn" id="btnRestart">🔄 Restart</button>
+          <button class="btn primary" id="btnSelfUpdate">⬆️ Self-Update</button>
         </div>
         <div class="feed" id="decisionFeed">
           <div class="muted">Zatím žádné události…</div>
@@ -575,7 +584,9 @@
     <p>
       Vlož buď <strong>Gist ID</strong> (např. <code>a1b2c3d4...</code>) nebo celou <strong>Raw URL</strong> souboru <code>dashboard.json</code> z tvého GitHub Gistu. Uloží se do prohlížeče (nebo ho můžeš předat i v URL jako <code>?gist=TVOJE_ID</code>).
     </p>
-    <input id="gistInput" placeholder="např. 9b40083ff6d65d2ed58249ad187a3b5d nebo https://gist.githubusercontent.com/...">
+    <input id="gistInput" placeholder="Gist ID (např. 96cec0b0af9ab8f96f8141ebeaf09abc)">
+    <p style="margin-bottom:6px">Volitelné – <strong>GitHub Token</strong> (jen pro ovládání tlačítek z webu; uloží se pouze lokálně v tvém prohlížeči):</p>
+    <input id="tokenInput" type="password" placeholder="ghp_... (pro přepínání Nákupy / Turbo / Rebirth / Self-Update)">
     <div class="modal-actions">
       <button class="btn" id="btnDemo">Načíst Demo</button>
       <button class="btn" id="btnCloseModal">Zavřít</button>
@@ -791,6 +802,9 @@ function renderMyData(payload) {
 
   // Controls & quick metrics
   document.getElementById("controlPill").textContent = `Nákupy: ${ctrl.buy !== false ? "ON" : "OFF"} | Turbo: ${ctrl.turbo !== false ? "ON" : "OFF"} | Auto-RB: ${ctrl.auto_rebirth !== false ? "ON" : "OFF"}`;
+  document.getElementById("btnToggleBuy").textContent = `🛒 Nákupy: ${ctrl.buy !== false ? "ON" : "OFF"}`;
+  document.getElementById("btnToggleTurbo").textContent = `⚡ Turbo: ${ctrl.turbo !== false ? "ON" : "OFF"}`;
+  document.getElementById("btnToggleAutoRb").textContent = `🤖 Auto-RB: ${ctrl.auto_rebirth !== false ? "ON" : "OFF"}`;
   document.getElementById("votesPill").textContent = `🗳️ ${d.votes_total ?? "?"} hl.`;
   document.getElementById("bonusStat").textContent = `${d.bonus_bought_total || 0}× (${fmt(d.bonus_vote_cost)})`;
   document.getElementById("clicksStat").textContent = `${d.clicks_left_this_minute ?? "?"}/m • ${d.clicks_left_this_hour ?? "?"}/h`;
@@ -1085,17 +1099,75 @@ function loadDemo() {
   });
 }
 
+// === VZDÁLENÉ OVLÁDÁNÍ PŘES SECRET GIST ===
+function getGistIdOnly() {
+  const qs = new URLSearchParams(location.search).get("gist");
+  const raw = (qs || localStorage.getItem("vanoce_gist") || DEFAULT_GIST_ID || "").trim();
+  if (!raw) return "";
+  const m = raw.match(/([0-9a-f]{20,})/i);
+  return m ? m[1] : raw;
+}
+async function sendRemoteCmd(payload, label) {
+  const gid = getGistIdOnly();
+  const tok = (localStorage.getItem("vanoce_gh_token") || "").trim();
+  if (!gid || !tok) {
+    showToast("⚙️", "Chybí Gist Token", "Klikni nahoře na 'Připojit Gist' a vlož svůj GitHub token pro ovládání.", "buy");
+    modal.classList.add("open");
+    return;
+  }
+  const cmd = Object.assign({ id: String(Date.now()), ts: Math.round(Date.now() / 1000) }, payload);
+  try {
+    const r = await fetch(`https://api.github.com/gists/${gid}`, {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${tok}`, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
+      body: JSON.stringify({ files: { "commands.json": { content: JSON.stringify(cmd) } } }),
+    });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    showToast("🎛️", "Příkaz odeslán!", `${label} (apollo provede do 15 s)`, "rebirth");
+  } catch (e) {
+    showToast("❌", "Chyba odeslání příkazu", e.message, "buy");
+  }
+}
+
+document.getElementById("btnToggleBuy").onclick = () => {
+  const cur = (myData?.control?.buy) !== false;
+  sendRemoteCmd({ action: "set_control", buy: !cur }, `Nákupy → ${!cur ? "ON" : "OFF"}`);
+};
+document.getElementById("btnToggleTurbo").onclick = () => {
+  const cur = (myData?.control?.turbo) !== false;
+  sendRemoteCmd({ action: "set_control", turbo: !cur }, `Turbo → ${!cur ? "ON" : "OFF"}`);
+};
+document.getElementById("btnToggleAutoRb").onclick = () => {
+  const cur = (myData?.control?.auto_rebirth) !== false;
+  sendRemoteCmd({ action: "set_control", auto_rebirth: !cur }, `Auto-Rebirth → ${!cur ? "ON" : "OFF"}`);
+};
+document.getElementById("btnRebirthGo").onclick = () => {
+  if (confirm("Opravdu naplánovat jednorázový Rebirth hned, jak bude banka >= cena?")) {
+    sendRemoteCmd({ action: "rebirth_go" }, "Rebirth GO");
+  }
+};
+document.getElementById("btnRestart").onclick = () => {
+  if (confirm("Restartovat mainbot3.py na apollu?")) sendRemoteCmd({ action: "restart" }, "Restart bota");
+};
+document.getElementById("btnSelfUpdate").onclick = () => {
+  if (confirm("Stáhnout novou verzi bota z GitHubu a restartovat?")) sendRemoteCmd({ action: "selfupdate" }, "Self-Update z GitHubu");
+};
+
 // === MODAL & TEST ANIMACE ===
 const modal = document.getElementById("configModal");
 document.getElementById("btnConfig").onclick = () => {
-  document.getElementById("gistInput").value = localStorage.getItem("vanoce_gist") || DEFAULT_GIST_ID || "";
+  document.getElementById("gistInput").value = getGistIdOnly();
+  document.getElementById("tokenInput").value = localStorage.getItem("vanoce_gh_token") || "";
   modal.classList.add("open");
 };
 document.getElementById("btnCloseModal").onclick = () => modal.classList.remove("open");
 document.getElementById("btnSaveGist").onclick = () => {
   const v = document.getElementById("gistInput").value.trim();
+  const t = document.getElementById("tokenInput").value.trim();
   if (v) localStorage.setItem("vanoce_gist", v);
   else localStorage.removeItem("vanoce_gist");
+  if (t) localStorage.setItem("vanoce_gh_token", t);
+  else localStorage.removeItem("vanoce_gh_token");
   modal.classList.remove("open");
   fetchMine();
 };
