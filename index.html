@@ -9,23 +9,25 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #09090b;
-    --surface: #111114;
-    --surface-2: #18181c;
-    --border: #242429;
-    --border-strong: #32323a;
-    --text: #f4f4f5;
-    --text-2: #a1a1aa;
-    --text-3: #71717a;
-    --accent: #e4e4e7;
-    --green: #22c55e;
-    --green-bg: rgba(34, 197, 94, 0.1);
-    --amber: #eab308;
-    --amber-bg: rgba(234, 179, 8, 0.1);
-    --red: #ef4444;
-    --red-bg: rgba(239, 68, 68, 0.1);
-    --blue: #3b82f6;
-    --radius: 10px;
+    --bg: #fff7fb;
+    --surface: #ffffff;
+    --surface-2: #fdf0f6;
+    --border: #f6d5e6;
+    --border-strong: #f0b2d1;
+    --text: #2c1522;
+    --text-2: #6e455b;
+    --text-3: #a0738b;
+    --accent: #ec4899;
+    --pink: #f472b6;
+    --pink-bg: rgba(244, 114, 182, 0.14);
+    --green: #16a34a;
+    --green-bg: rgba(22, 163, 74, 0.1);
+    --amber: #d97706;
+    --amber-bg: rgba(217, 119, 6, 0.1);
+    --red: #e11d48;
+    --red-bg: rgba(225, 29, 72, 0.09);
+    --blue: #db2777;
+    --radius: 12px;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -111,9 +113,9 @@
     position: relative;
     display: inline-grid;
     grid-template-columns: 1fr 1fr;
-    background: var(--surface);
+    background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 9px;
     padding: 2px;
     user-select: none;
   }
@@ -123,9 +125,10 @@
     left: 2px;
     width: calc(50% - 2px);
     height: calc(100% - 4px);
-    background: var(--surface-2);
+    background: var(--surface);
     border: 1px solid var(--border-strong);
-    border-radius: 6px;
+    border-radius: 7px;
+    box-shadow: 0 2px 6px rgba(236, 72, 153, 0.12);
     transition: transform .26s cubic-bezier(.22, 1, .36, 1);
     pointer-events: none;
   }
@@ -181,24 +184,25 @@
     transform: scale(0.97);
   }
   .btn.on {
-    color: var(--text);
-    border-color: rgba(34, 197, 94, 0.45);
-    background: var(--green-bg);
+    color: #9d174d;
+    border-color: #f472b6;
+    background: #fce7f3;
   }
   .btn.off {
     color: var(--text-2);
     border-color: var(--border);
   }
   .btn.primary {
-    background: var(--text);
-    color: var(--bg);
-    border-color: var(--text);
+    background: linear-gradient(135deg, #f472b6, #ec4899);
+    color: #ffffff;
+    border-color: #ec4899;
     font-weight: 600;
+    box-shadow: 0 3px 10px rgba(236, 72, 153, 0.22);
   }
   .btn.primary:hover {
-    background: #d4d4d8;
-    border-color: #d4d4d8;
-    color: var(--bg);
+    background: linear-gradient(135deg, #ec4899, #db2777);
+    border-color: #db2777;
+    color: #ffffff;
   }
   .btn.danger {
     color: var(--red);
@@ -258,19 +262,21 @@
     position: relative;
     min-width: 0;
     overflow: hidden;
+    box-shadow: 0 2px 12px rgba(236, 72, 153, 0.06);
   }
   .panel:hover {
     border-color: var(--border-strong);
+    box-shadow: 0 6px 20px rgba(236, 72, 153, 0.11);
   }
   .panel.fever-glow {
-    border-color: rgba(34, 197, 94, 0.45);
-    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.14), 0 8px 24px -10px rgba(34, 197, 94, 0.28);
+    border-color: #f472b6;
+    box-shadow: 0 0 0 1px rgba(244, 114, 182, 0.22), 0 8px 24px -8px rgba(236, 72, 153, 0.30);
   }
   .panel.flash {
     animation: panelFlash .75s ease;
   }
   @keyframes panelFlash {
-    0% { border-color: var(--green); background: rgba(34, 197, 94, 0.07); }
+    0% { border-color: var(--accent); background: #fdf2f8; }
     100% { border-color: var(--border); background: var(--surface); }
   }
   @keyframes pageEnter {
@@ -355,7 +361,7 @@
   .bar-fill {
     height: 100%;
     width: 0%;
-    background: var(--text);
+    background: linear-gradient(90deg, #f472b6, #ec4899);
     border-radius: 99px;
     transition: width .55s cubic-bezier(.22, 1, .36, 1);
     position: relative;
@@ -365,7 +371,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.28) 50%, transparent 100%);
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.45) 50%, transparent 100%);
     transform: translateX(-100%);
     animation: barSheen 2.8s cubic-bezier(.4, 0, .2, 1) infinite;
   }
@@ -373,8 +379,9 @@
     0% { transform: translateX(-120%); }
     55%, 100% { transform: translateX(180%); }
   }
-  .bar-fill.green { background: var(--green); }
-  .bar-fill.amber { background: var(--amber); }
+  .bar-fill.green { background: linear-gradient(90deg, #f472b6, #ec4899); }
+  .bar-fill.pink { background: linear-gradient(90deg, #f9a8d4, #ec4899); }
+  .bar-fill.amber { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
   .bar-fill.blue { background: var(--blue); }
   .bar-fill.red { background: var(--red); }
 
@@ -411,12 +418,12 @@
   }
   td.num, th.num { text-align: right; }
   tbody tr:last-child td { border-bottom: none; }
-  tr.row-me { background: var(--green-bg); }
-  tr.row-me td { color: #bbf7d0; font-weight: 600; }
-  tr.row-target td { color: var(--amber); }
+  tr.row-me { background: #fce7f3; }
+  tr.row-me td { color: #9d174d; font-weight: 600; }
+  tr.row-target td { color: var(--accent); font-weight: 500; }
   tr.row-bought { animation: rowBuy .8s ease; }
   @keyframes rowBuy {
-    0% { background: rgba(34, 197, 94, 0.28); }
+    0% { background: rgba(244, 114, 182, 0.28); }
     100% { background: transparent; }
   }
 
@@ -474,9 +481,9 @@
     position: absolute;
     top: 0;
     left: 0;
-    background: rgba(17, 17, 20, 0.96);
+    background: rgba(255, 255, 255, 0.97);
     border: 1px solid var(--border-strong);
-    border-radius: 8px;
+    border-radius: 10px;
     padding: 8px 10px;
     font-size: 11.5px;
     line-height: 1.5;
@@ -485,7 +492,7 @@
     transition: opacity .12s ease;
     z-index: 10;
     min-width: 175px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 10px 28px rgba(236, 72, 153, 0.18);
     will-change: transform;
   }
   .chart-tip.show { opacity: 1; }
@@ -634,12 +641,12 @@
     pointer-events: none;
   }
   .toast {
-    background: var(--surface-2);
+    background: var(--surface);
     border: 1px solid var(--border-strong);
-    border-left: 3px solid var(--green);
-    border-radius: 8px;
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
     padding: 10px 13px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 10px 28px rgba(236, 72, 153, 0.18);
     animation: tIn .25s ease, tOut .3s ease 4.2s forwards;
   }
   .toast.warn { border-left-color: var(--amber); }
@@ -752,7 +759,7 @@
     font-size: 12px;
   }
   .race-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-2); }
-  .race-row.me .race-name { color: #bbf7d0; font-weight: 600; }
+  .race-row.me .race-name { color: #be185d; font-weight: 600; }
   .race-track {
     height: 8px;
     background: var(--surface-2);
@@ -764,11 +771,40 @@
     height: 100%;
     border-radius: 99px;
     transition: width .65s cubic-bezier(.22, 1, .36, 1);
-    background: #52525b;
+    background: #e5c3d5;
   }
-  .race-row.me .race-fill { background: var(--green); }
+  .race-row.me .race-fill { background: linear-gradient(90deg, #f472b6, #ec4899); }
   .race-row.rival .race-fill { background: var(--red); }
   .race-row.matyas .race-fill { background: var(--amber); }
+
+  /* Max rebirth countdown box */
+  .maxrb-box {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #fff1f7 0%, #fdf2f8 100%);
+    border: 1px solid var(--border-strong);
+  }
+  .maxrb-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .maxrb-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: #be185d;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .maxrb-eta {
+    font-size: 18px;
+    font-weight: 700;
+    color: #9d174d;
+    letter-spacing: -0.02em;
+  }
 
   /* Exponential simulator slider */
   .sim-head {
@@ -1206,6 +1242,18 @@
         <div class="kv"><div class="k">Délka běhu</div><div class="v mono" id="rbRunAge">--</div></div>
         <div class="kv"><div class="k">Odhad celkem</div><div class="v mono" id="rbTotalEst">--</div></div>
       </div>
+      <div class="maxrb-box" id="maxRbBox">
+        <div class="maxrb-top">
+          <span class="maxrb-title">Odpočet do MAXIMA rebirthů (#2 195 · 10²⁵⁰)</span>
+          <span class="badge mono" id="maxRbClock">cca --:--</span>
+        </div>
+        <div class="maxrb-eta mono" id="maxRbCountdown">--:--:--</div>
+        <div class="bar-meta" style="margin-top:6px">
+          <span id="maxRbRemTxt">Zbývá -- rebirthů</span>
+          <span class="mono" id="maxRbPctTxt">0.0 %</span>
+        </div>
+        <div class="bar"><div class="bar-fill pink" id="maxRbBar"></div></div>
+      </div>
       <div class="chips" id="rbHistChips"></div>
     </div>
   </section>
@@ -1624,6 +1672,43 @@ function renderAll(payload) {
   document.getElementById("rbHistChips").innerHTML = rbHist.slice(-6).map(r =>
     `<span class="chip mono">#${r.rebirth}: ${fmtDur(r.duration_sec)} (x${r.mult})</span>`
   ).join("");
+
+  // Odpočet do MAXIMA rebirthů (#2 195 / 1e250)
+  const MAX_RB = 2195;
+  const curRbN = Number(d.rebirths || 0);
+  const curMultN = Number(d.rebirth_multiplier || 1);
+  const remRbN = Math.max(0, MAX_RB - curRbN);
+  const pctMax = Math.min(100, (curRbN / MAX_RB) * 100);
+  const maxBar = document.getElementById("maxRbBar");
+  const maxRemTxt = document.getElementById("maxRbRemTxt");
+  const maxPctTxt = document.getElementById("maxRbPctTxt");
+  const maxClock = document.getElementById("maxRbClock");
+  const maxCd = document.getElementById("maxRbCountdown");
+  if (maxBar) maxBar.style.width = pctMax.toFixed(1) + "%";
+  if (maxPctTxt) maxPctTxt.textContent = `${pctMax.toFixed(1)} %`;
+  if (curRbN >= MAX_RB || curMultN >= 1e250) {
+    window._maxRbTargetTs = 0;
+    if (maxCd) maxCd.textContent = "MAX DOSAŽENO! 🎀";
+    if (maxClock) maxClock.textContent = "10²⁵⁰ cap";
+    if (maxRemTxt) maxRemTxt.textContent = "Bot farmí bonusové hlasy";
+  } else {
+    const recent3 = rbHist.slice(-3).map(r => Number(r.duration_sec || 0)).filter(x => x >= 5);
+    const curRunEst = Number(rb.est_total_run_sec || 0);
+    let baseDur = recent3.length ? (recent3.reduce((a, b) => a + b, 0) / recent3.length) : (curRunEst >= 5 ? curRunEst : 120);
+    baseDur = Math.max(5.5, baseDur);
+    let etaMaxSec = Math.max(0, Number(rb.eta_sec ?? baseDur));
+    let dur = baseDur;
+    for (let i = curRbN + 1; i < MAX_RB; i++) {
+      dur = Math.max(5.5, dur * 0.9016);
+      etaMaxSec += dur;
+    }
+    window._maxRbTargetTs = Date.now() + etaMaxSec * 1000;
+    if (maxClock) {
+      const tEnd = new Date(window._maxRbTargetTs);
+      maxClock.textContent = `cca ${tEnd.toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" })}`;
+    }
+    if (maxRemTxt) maxRemTxt.textContent = `Zbývá ${remRbN.toLocaleString("cs-CZ")} rebirthů (${curRbN} / ${MAX_RB})`;
+  }
 
   if (lastRebirths !== null && d.rebirths > lastRebirths) {
     showToast(`Rebirth #${d.rebirths} dokončen`, `Násobič x${d.rebirth_multiplier}, body stromu: ${d.rebirth_points}`);
@@ -2053,14 +2138,14 @@ function renderChart(hist) {
   let series = [];
   if (chartMetric === "votes") {
     series = [
-      { key: "user", label: "Ty", color: "#22c55e", vals: pts.map(p => Number(p.user ?? p.votes_total ?? 0)) },
-      { key: "rival", label: "Vojta", color: "#ef4444", vals: pts.map(p => p.rival != null ? Number(p.rival) : null) },
-      { key: "matyas", label: "Matyáš", color: "#eab308", vals: pts.map(p => p.matyas != null ? Number(p.matyas) : null) },
+      { key: "user", label: "Ty", color: "#ec4899", vals: pts.map(p => Number(p.user ?? p.votes_total ?? 0)) },
+      { key: "rival", label: "Vojta", color: "#e11d48", vals: pts.map(p => p.rival != null ? Number(p.rival) : null) },
+      { key: "matyas", label: "Matyáš", color: "#d97706", vals: pts.map(p => p.matyas != null ? Number(p.matyas) : null) },
     ];
   } else if (chartMetric === "cookies") {
-    series = [{ key: "cookies", label: "Banka", color: "#3b82f6", vals: pts.map(p => Number(p.cookies || 0)) }];
+    series = [{ key: "cookies", label: "Banka", color: "#db2777", vals: pts.map(p => Number(p.cookies || 0)) }];
   } else {
-    series = [{ key: "cps", label: "CPS", color: "#22c55e", vals: pts.map(p => Number(p.cps || 0)) }];
+    series = [{ key: "cps", label: "CPS", color: "#ec4899", vals: pts.map(p => Number(p.cps || 0)) }];
   }
 
   const allNums = series.flatMap(s => s.vals).filter(v => v != null && !isNaN(v));
@@ -2085,8 +2170,8 @@ function renderChart(hist) {
     const val = isLog ? Math.pow(10, tVal) : tVal;
     const y = padT + plotH - frac * plotH;
     const lbl = chartMetric === "votes" ? String(Math.round(val)) : fmt(val);
-    gridSvg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#242429" stroke-dasharray="3,4"/>`;
-    gridSvg += `<text x="${padL - 7}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#71717a" font-size="10" font-family="IBM Plex Mono, monospace">${esc(lbl)}</text>`;
+    gridSvg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#f6d5e6" stroke-dasharray="3,4"/>`;
+    gridSvg += `<text x="${padL - 7}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#a0738b" font-size="10" font-family="IBM Plex Mono, monospace">${esc(lbl)}</text>`;
   }
 
   // Vertical time ticks + X labels (5 ticks)
@@ -2096,8 +2181,8 @@ function renderChart(hist) {
     const ts = tMin + frac * tSpan;
     const x = padL + frac * plotW;
     const tStr = new Date(ts * 1000).toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" });
-    gridSvg += `<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + plotH}" stroke="#1c1c21"/>`;
-    gridSvg += `<text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === xTicks ? "end" : "middle"}" fill="#71717a" font-size="10" font-family="IBM Plex Mono, monospace">${tStr}</text>`;
+    gridSvg += `<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + plotH}" stroke="#fce7f3"/>`;
+    gridSvg += `<text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === xTicks ? "end" : "middle"}" fill="#a0738b" font-size="10" font-family="IBM Plex Mono, monospace">${tStr}</text>`;
   }
 
   // Detect rebirth drops (>60% drop in cookies or cps)
@@ -2107,8 +2192,8 @@ function renderChart(hist) {
       const prev = Number(pts[i - 1].cookies || 0), cur = Number(pts[i].cookies || 0);
       if (prev > 1e7 && cur < prev * 0.25) {
         const rx = xOf(pts[i].ts);
-        rbMarkers += `<line x1="${rx.toFixed(1)}" y1="${padT}" x2="${rx.toFixed(1)}" y2="${padT + plotH}" stroke="#3b82f6" stroke-opacity="0.45" stroke-dasharray="2,3"/>`;
-        rbMarkers += `<text x="${(rx + 3).toFixed(1)}" y="${padT + 10}" fill="#60a5fa" font-size="9" font-family="IBM Plex Mono, monospace">RB</text>`;
+        rbMarkers += `<line x1="${rx.toFixed(1)}" y1="${padT}" x2="${rx.toFixed(1)}" y2="${padT + plotH}" stroke="#f472b6" stroke-opacity="0.55" stroke-dasharray="2,3"/>`;
+        rbMarkers += `<text x="${(rx + 3).toFixed(1)}" y="${padT + 10}" fill="#db2777" font-size="9" font-family="IBM Plex Mono, monospace">RB</text>`;
       }
     }
   }
@@ -2138,20 +2223,20 @@ function renderChart(hist) {
     }
   });
 
-  const gradCol = chartMetric === "cookies" ? "#3b82f6" : "#22c55e";
+  const gradCol = chartMetric === "cookies" ? "#db2777" : "#ec4899";
   svg.innerHTML = `
     <defs>
       <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="${gradCol}" stop-opacity="0.24"/>
+        <stop offset="0%" stop-color="${gradCol}" stop-opacity="0.22"/>
         <stop offset="100%" stop-color="${gradCol}" stop-opacity="0.01"/>
       </linearGradient>
     </defs>
     ${gridSvg}
     ${rbMarkers}
     ${pathsSvg}
-    <line id="chartHoverX" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#a1a1aa" stroke-width="1" stroke-dasharray="2,2" opacity="0"/>
-    <line id="chartHoverY" x1="${padL}" y1="0" x2="${W - padR}" y2="0" stroke="#a1a1aa" stroke-width="1" stroke-dasharray="2,2" opacity="0"/>
-    <circle id="chartHoverDot" cx="0" cy="0" r="5" fill="#f4f4f5" stroke="${gradCol}" stroke-width="2" opacity="0"/>
+    <line id="chartHoverX" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#f472b6" stroke-width="1" stroke-dasharray="2,2" opacity="0"/>
+    <line id="chartHoverY" x1="${padL}" y1="0" x2="${W - padR}" y2="0" stroke="#f472b6" stroke-width="1" stroke-dasharray="2,2" opacity="0"/>
+    <circle id="chartHoverDot" cx="0" cy="0" r="5" fill="#ffffff" stroke="${gradCol}" stroke-width="2" opacity="0"/>
   `;
   svg._meta = { coords: mainCoords, padL, padR, padT, plotW, plotH, W, H };
 }
@@ -2444,6 +2529,14 @@ setInterval(() => {
   if (d.golden_in != null) {
     const gi = Math.max(0, Math.round(Number(d.golden_in) - dt));
     document.getElementById("goldenStat").textContent = gi <= 0 ? "Aktivní" : `za ${gi} s`;
+  }
+  if (window._maxRbTargetTs > 0) {
+    const remS = Math.max(0, Math.floor((window._maxRbTargetTs - Date.now()) / 1000));
+    const hh = String(Math.floor(remS / 3600)).padStart(2, "0");
+    const mm = String(Math.floor((remS % 3600) / 60)).padStart(2, "0");
+    const ss = String(remS % 60).padStart(2, "0");
+    const cdEl = document.getElementById("maxRbCountdown");
+    if (cdEl) cdEl.textContent = `${hh}:${mm}:${ss}`;
   }
 }, 100);
 
