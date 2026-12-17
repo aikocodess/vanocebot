@@ -932,6 +932,121 @@
     0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
     100% { opacity: 0; transform: translate(-50%, -24px) scale(1.25); }
   }
+
+  /* Final Showdown + Live Vote Farm Hero */
+  .showdown {
+    display: none;
+    margin-bottom: 14px;
+    padding: 16px 20px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #ffffff 0%, #fff0f7 52%, #fce7f3 100%);
+    border: 2px solid #f472b6;
+    box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.35), 0 10px 30px -10px rgba(236, 72, 153, 0.28);
+    position: relative;
+    overflow: hidden;
+    animation: showdownPulse 1.6s ease-in-out infinite;
+  }
+  .showdown.show { display: block; }
+  .showdown.farming {
+    border-color: #ec4899;
+    background: linear-gradient(135deg, #ffffff 0%, #fdf2f8 45%, #fbcfe8 100%);
+    animation: farmGlow 2.4s ease-in-out infinite;
+  }
+  @keyframes showdownPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.36), 0 10px 28px -10px rgba(236, 72, 153, 0.25); border-color: #f472b6; }
+    50% { box-shadow: 0 0 0 6px rgba(236, 72, 153, 0), 0 14px 36px -8px rgba(236, 72, 153, 0.45); border-color: #ec4899; }
+  }
+  @keyframes farmGlow {
+    0%, 100% { box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.16), 0 10px 28px -10px rgba(236, 72, 153, 0.25); }
+    50% { box-shadow: 0 0 0 5px rgba(244, 114, 182, 0.24), 0 14px 34px -8px rgba(236, 72, 153, 0.38); }
+  }
+  .sd-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .sd-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: #ec4899;
+    color: #ffffff;
+    animation: pillBlink 1.1s ease-in-out infinite;
+  }
+  .showdown.farming .sd-pill {
+    background: linear-gradient(90deg, #ec4899, #db2777);
+    animation: none;
+  }
+  @keyframes pillBlink {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.72; transform: scale(1.03); }
+  }
+  .sd-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: #831843;
+    letter-spacing: -0.02em;
+    margin-top: 6px;
+  }
+  .sd-sub {
+    font-size: 12.5px;
+    color: #9d174d;
+    margin-top: 2px;
+  }
+  .sd-big {
+    font-size: clamp(26px, 3vw, 38px);
+    font-weight: 700;
+    color: #9d174d;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    text-align: right;
+  }
+  .sd-big-sub {
+    font-size: 12px;
+    color: #be185d;
+    text-align: right;
+    margin-top: 4px;
+  }
+  .sd-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(236, 72, 153, 0.22);
+  }
+  @media (max-width: 720px) { .sd-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .sd-m .k { font-size: 11px; color: #9d174d; opacity: 0.8; }
+  .sd-m .v { font-size: 16px; font-weight: 700; color: #831843; margin-top: 2px; }
+  .vote-pop {
+    position: absolute;
+    right: 22px;
+    top: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #ec4899;
+    background: #ffffff;
+    border: 1px solid #f472b6;
+    border-radius: 99px;
+    padding: 3px 10px;
+    box-shadow: 0 6px 18px rgba(236, 72, 153, 0.25);
+    pointer-events: none;
+    animation: votePopUp 1.3s cubic-bezier(.22, 1, .36, 1) forwards;
+    z-index: 5;
+  }
+  @keyframes votePopUp {
+    0% { opacity: 0; transform: translateY(8px) scale(0.85); }
+    20% { opacity: 1; transform: translateY(-2px) scale(1.06); }
+    100% { opacity: 0; transform: translateY(-34px) scale(1); }
+  }
 </style>
 </head>
 <body>
@@ -975,6 +1090,32 @@
     <span id="alertText"></span>
     <span class="badge" id="alertBadge"></span>
   </div>
+
+  <!-- FINAL SHOWDOWN / VOTE FARM HERO -->
+  <section class="showdown" id="showdownCard">
+    <div class="sd-row">
+      <div>
+        <span class="sd-pill" id="sdPill">● FINAL SHOWDOWN</span>
+        <div class="sd-title" id="sdTitle">Odpočet do MAXIMA rebirthů (#2 195 · 10²⁵⁰)</div>
+        <div class="sd-sub" id="sdSub">Po dosažení #2 195 bot automaticky přepne na farmení bonusových hlasů pro PixelHop.</div>
+      </div>
+      <div>
+        <div class="sd-big mono" id="sdBigVal">--:--</div>
+        <div class="sd-big-sub mono" id="sdBigSub">--</div>
+      </div>
+    </div>
+    <div class="bar-meta" style="margin-top:10px">
+      <span id="sdBarLeft">--</span>
+      <span class="mono" id="sdBarRight">--</span>
+    </div>
+    <div class="bar" style="height:8px"><div class="bar-fill pink" id="sdBar"></div></div>
+    <div class="sd-metrics">
+      <div class="sd-m"><div class="k">Rebirthy</div><div class="v mono" id="sdRb">--</div></div>
+      <div class="sd-m"><div class="k">Násobič (1.3ⁿ)</div><div class="v mono" id="sdMult">--</div></div>
+      <div class="sd-m"><div class="k">Celkem hlasů (PixelHop)</div><div class="v mono" id="sdVotes">--</div></div>
+      <div class="sd-m"><div class="k" id="sdMetric4K">Bonusy / tempo</div><div class="v mono" id="sdMetric4V">--</div></div>
+    </div>
+  </section>
 
   <!-- ROW 1: KPI STRIP -->
   <section class="grid g-kpi">
@@ -1572,6 +1713,8 @@ function applyViewMode(mode) {
 function fmt(n) {
   if (n == null || isNaN(n)) return "--";
   const v = Number(n);
+  if (!isFinite(v)) return "∞";
+  if (Math.abs(v) >= 1e24) return v.toExponential(2);
   if (Math.abs(v) >= 1e21) return (v / 1e21).toFixed(2) + " tld.";
   if (Math.abs(v) >= 1e18) return (v / 1e18).toFixed(2) + " tril.";
   if (Math.abs(v) >= 1e15) return (v / 1e15).toFixed(3) + " bld.";
@@ -1783,6 +1926,48 @@ function renderAll(payload) {
     if (maxRemTxt) maxRemTxt.textContent = `Zbývá ${remRbN.toLocaleString("cs-CZ")} rebirthů (${curRbN} / ${MAX_RB})`;
   }
 
+  // FINAL SHOWDOWN + VOTE FARM HERO BANNER
+  const sdCard = document.getElementById("showdownCard");
+  const curVotesLive = meP ? meP.votes : Number(d.votes_total || 0);
+  const curBonusLive = Number(d.bonus_bought_total || 0);
+  if (window._sdStartVotes == null && curVotesLive > 0) {
+    window._sdStartVotes = curVotesLive;
+    window._sdStartMs = Date.now();
+  }
+  if (sdCard && (curRbN >= 1800 || curMultN >= 1e250)) {
+    sdCard.classList.add("show");
+    const isFarming = curRbN >= MAX_RB || curMultN >= 1e250;
+    sdCard.classList.toggle("farming", isFarming);
+    document.getElementById("sdRb").textContent = `${curRbN.toLocaleString("cs-CZ")} / ${MAX_RB.toLocaleString("cs-CZ")}`;
+    document.getElementById("sdMult").textContent = fmtMult(curMultN);
+    document.getElementById("sdVotes").textContent = `${curVotesLive.toLocaleString("cs-CZ")} hl.`;
+    if (isFarming) {
+      const gained = Math.max(0, curVotesLive - (window._sdStartVotes ?? curVotesLive));
+      const elapsedMin = Math.max(0.05, (Date.now() - (window._sdStartMs || Date.now())) / 60000);
+      const paceMin = gained > 0 ? (gained / elapsedMin).toFixed(1) : "0.0";
+      document.getElementById("sdPill").textContent = "🌸 MAX CAP DOSAŽEN · FARMA HLASŮ LIVE";
+      document.getElementById("sdTitle").textContent = "Rebirth strop 10²⁵⁰ dosažen — sypeme hlasy pro PixelHop!";
+      document.getElementById("sdSub").textContent = `Další bonusový hlas stojí ${fmt(d.bonus_vote_cost)} · bot nakupuje a hlasuje automaticky.`;
+      document.getElementById("sdBigVal").textContent = `${curVotesLive.toLocaleString("cs-CZ")} hl.`;
+      document.getElementById("sdBigSub").textContent = gained > 0 ? `+${gained} hl. v této relaci (${paceMin} hl./min)` : `Bonusů koupeno: ${curBonusLive}×`;
+      document.getElementById("sdBarLeft").textContent = `Milník další TG notifikace: ${Math.ceil((curBonusLive + 1) / 500) * 500} bonusů`;
+      document.getElementById("sdBarRight").textContent = `${curBonusLive % 500} / 500`;
+      document.getElementById("sdBar").style.width = `${Math.min(100, ((curBonusLive % 500) / 500) * 100).toFixed(1)}%`;
+      document.getElementById("sdMetric4K").textContent = "Bonusy / tempo";
+      document.getElementById("sdMetric4V").textContent = `${curBonusLive}× (${paceMin}/min)`;
+    } else {
+      document.getElementById("sdPill").textContent = "● FINAL SHOWDOWN · BLÍŽÍ SE MAX";
+      document.getElementById("sdTitle").textContent = `Zbývá jen ${remRbN} rebirthů do stropu #2 195 (10²⁵⁰)!`;
+      document.getElementById("sdSub").textContent = "Jakmile odpočet spadne na 00:00, bot sám přepne na farmení bonusových hlasů.";
+      document.getElementById("sdBigSub").textContent = maxClock ? `Cíl ${maxClock.textContent} · 100 % bez přetečení` : "";
+      document.getElementById("sdBarLeft").textContent = `Postup do MAXIMA: ${curRbN.toLocaleString("cs-CZ")} / ${MAX_RB.toLocaleString("cs-CZ")}`;
+      document.getElementById("sdBarRight").textContent = `${pctMax.toFixed(2)} %`;
+      document.getElementById("sdBar").style.width = `${pctMax.toFixed(2)}%`;
+      document.getElementById("sdMetric4K").textContent = "Další bonus hlas";
+      document.getElementById("sdMetric4V").textContent = `${curBonusLive}× (${fmt(d.bonus_vote_cost)})`;
+    }
+  }
+
   if (lastRebirths !== null && d.rebirths > lastRebirths) {
     showToast(`Rebirth #${d.rebirths} dokončen`, `Násobič x${d.rebirth_multiplier}, body stromu: ${d.rebirth_points}`);
     flashPanel("panelRebirth");
@@ -1792,8 +1977,17 @@ function renderAll(payload) {
 
   const curVotes = meP ? meP.votes : (d.votes_total ?? null);
   if (lastVotes !== null && curVotes !== null && curVotes > lastVotes) {
-    showToast("Nový hlas připsán!", `Celkem ${curVotes} hlasů (PixelHop)`);
+    const dv = curVotes - lastVotes;
+    showToast(`+${dv} nový hlas připsán!`, `Celkem ${curVotes} hlasů (PixelHop)`);
     playSfx("vote");
+    const sdCardPop = document.getElementById("showdownCard");
+    if (sdCardPop && sdCardPop.classList.contains("show")) {
+      const pop = document.createElement("span");
+      pop.className = "vote-pop mono";
+      pop.textContent = `+${dv} HLAS!`;
+      sdCardPop.appendChild(pop);
+      setTimeout(() => pop.remove(), 1350);
+    }
   }
   if (curVotes != null) lastVotes = curVotes;
 
@@ -2646,8 +2840,14 @@ setInterval(() => {
     const hh = String(Math.floor(remS / 3600)).padStart(2, "0");
     const mm = String(Math.floor((remS % 3600) / 60)).padStart(2, "0");
     const ss = String(remS % 60).padStart(2, "0");
+    const txt = remS >= 3600 ? `${hh}:${mm}:${ss}` : `${mm}:${ss}`;
     const cdEl = document.getElementById("maxRbCountdown");
     if (cdEl) cdEl.textContent = `${hh}:${mm}:${ss}`;
+    const sdCardEl = document.getElementById("showdownCard");
+    const sdBigEl = document.getElementById("sdBigVal");
+    if (sdCardEl && sdCardEl.classList.contains("show") && !sdCardEl.classList.contains("farming") && sdBigEl) {
+      sdBigEl.textContent = txt;
+    }
   }
 }, 100);
 
