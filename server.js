@@ -1,16 +1,37 @@
 const http = require("http");
+const https = require("https");
 const fs = require("fs");
 const path = require("path");
 
 const PORT = Number(process.env.PORT || 8080);
 const PUSH_SECRET = (process.env.PUSH_SECRET || "").trim();
 const INDEX_PATH = path.join(__dirname, "index.html");
+const GITHUB_HTML_URL = "https://raw.githubusercontent.com/aikocodess/vanocebot/main/index.html";
 
+let cachedHtml = null;
 let latestState = null;
 let latestShotBuf = null;
 let latestShotMeta = null;
 let latestCmd = null;
 let lastPushTs = 0;
+
+try {
+  if (fs.existsSync(INDEX_PATH)) cachedHtml = fs.readFileSync(INDEX_PATH, "utf-8");
+} catch {}
+
+function refreshHtmlFromGitHub() {
+  https.get(`${GITHUB_HTML_URL}?t=${Date.now()}`, { headers: { "User-Agent": "VanoceBot-Azure/1.0" } }, res => {
+    if (res.statusCode !== 200) { res.resume(); return; }
+    let body = "";
+    res.setEncoding("utf-8");
+    res.on("data", c => { body += c; });
+    res.on("end", () => {
+      if (body.includes("<!doctype html>")) cachedHtml = body;
+    });
+  }).on("error", () => {});
+}
+refreshHtmlFromGitHub();
+setInterval(refreshHtmlFromGitHub, 60000);
 
 function readBody(req, maxBytes = 6 * 1024 * 1024) {
   return new Promise((resolve, reject) => {
@@ -63,7 +84,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (p === "/health") {
-    sendJson(res, 200, { ok: true, has_state: !!latestState, last_push_ts: lastPushTs });
+    sendJson(res, 200, { ok: true, has_state: !!latestState, has_html: !!cachedHtml, last_push_ts: lastPushTs });
     return;
   }
 
@@ -137,14 +158,14 @@ const server = http.createServer(async (req, res) => {
   }
 
   if ((p === "/" || p === "/index.html") && req.method === "GET") {
-    try {
-      const html = fs.readFileSync(INDEX_PATH, "utf-8");
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
-      res.end(html);
-    } catch (e) {
-      res.writeHead(500, { "Content-Type": "text/plain" });
-      res.end("Missing index.html");
+    if (!cachedHtml) {
+      res.writeHead(503, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("Načítám index.html z GitHubu, zkus za 2 s...");
+      refreshHtmlFromGitHub();
+      return;
     }
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
+    res.end(cachedHtml);
     return;
   }
 
