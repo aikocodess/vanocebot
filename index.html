@@ -2201,9 +2201,9 @@ function renderAll(payload) {
       document.getElementById("sdSub").textContent = `Cena hlasu zastropována na ${fmt(d.bonus_vote_cost)} · každý nový hlas hned letí do PixelHopu.`;
       document.getElementById("sdBigVal").textContent = `${curVotesLive.toLocaleString("cs-CZ")} hl.`;
       document.getElementById("sdBigSub").textContent = gained > 0 ? `+${gained} hl. v této relaci · tempo ${paceMin} hl./min (${Math.round(Number(paceMin) * 60)}/h)` : `Bonusů koupeno: ${curBonusLive}× · čekám na první dávku`;
-      document.getElementById("sdBarLeft").textContent = `Další Telegram milník: ${Math.ceil((curBonusLive + 1) / 500) * 500} bonusů`;
-      document.getElementById("sdBarRight").textContent = `${curBonusLive % 500} / 500`;
-      document.getElementById("sdBar").style.width = `${Math.min(100, ((curBonusLive % 500) / 500) * 100).toFixed(1)}%`;
+      document.getElementById("sdBarLeft").textContent = `Další Telegram milník: ${Math.ceil((curBonusLive + 1) / 100) * 100} bonusů`;
+      document.getElementById("sdBarRight").textContent = `${curBonusLive % 100} / 100`;
+      document.getElementById("sdBar").style.width = `${Math.min(100, ((curBonusLive % 100) / 100) * 100).toFixed(1)}%`;
       document.getElementById("sdMetric4K").textContent = "Bonusy / tempo";
       document.getElementById("sdMetric4V").textContent = `${curBonusLive}× (${paceMin}/min)`;
     } else {
