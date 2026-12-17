@@ -1109,9 +1109,114 @@
     0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
     100% { opacity: 0; transform: translate3d(var(--dx, 100px), var(--dy, -120px), 0) rotate(var(--rot, 540deg)) scale(0.4); }
   }
+
+  /* Full-screen HYPE FX Canvas + Overdrive Mode (toggleable 1-click) */
+  #fxCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 60;
+    display: none;
+  }
+  body.hype-mode #fxCanvas { display: block; }
+  body.hype-mode .showdown {
+    padding: 30px 30px 24px;
+    border-width: 2.5px;
+    box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.28), 0 24px 68px -12px rgba(236, 72, 153, 0.45);
+  }
+  body.hype-mode .showdown::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 20px;
+    padding: 3px;
+    background: linear-gradient(90deg, #f472b6, #ec4899, #fbbf24, #f9a8d4, #ec4899, #f472b6);
+    background-size: 300% 100%;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: borderFlow 2.6s linear infinite;
+    pointer-events: none;
+    z-index: 1;
+  }
+  @keyframes borderFlow {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+  body.hype-mode .sd-big {
+    font-size: clamp(50px, 6.4vw, 84px);
+    background: linear-gradient(135deg, #831843 0%, #ec4899 55%, #db2777 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 6px 20px rgba(236, 72, 153, 0.30));
+  }
+  body.hype-mode .panel {
+    animation: cardBreathe 4.2s ease-in-out infinite;
+  }
+  @keyframes cardBreathe {
+    0%, 100% { box-shadow: 0 2px 14px rgba(236, 72, 153, 0.08); }
+    50% { box-shadow: 0 8px 26px rgba(236, 72, 153, 0.16); }
+  }
+  .sd-shockwave {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 3px solid #ec4899;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0.2);
+    animation: shockRing .95s cubic-bezier(.16, 1, .3, 1) forwards;
+  }
+  @keyframes shockRing {
+    0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.2); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(16); }
+  }
+  .sd-ticker {
+    display: none;
+    margin-top: 14px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: rgba(236, 72, 153, 0.10);
+    border: 1px solid rgba(236, 72, 153, 0.25);
+    padding: 6px 0;
+    position: relative;
+    z-index: 2;
+  }
+  body.hype-mode .sd-ticker { display: block; }
+  .sd-ticker-track {
+    display: inline-flex;
+    white-space: nowrap;
+    gap: 36px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #9d174d;
+    animation: tickerScroll 18s linear infinite;
+  }
+  @keyframes tickerScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .screen-flash {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 59;
+    background: radial-gradient(circle at 50% 25%, rgba(244, 114, 182, 0.35), transparent 70%);
+    opacity: 0;
+    animation: screenFlashAnim .7s ease-out forwards;
+  }
+  @keyframes screenFlashAnim {
+    0% { opacity: 0.9; }
+    100% { opacity: 0; }
+  }
 </style>
 </head>
 <body>
+<canvas id="fxCanvas" aria-hidden="true"></canvas>
 <div class="sanrio-stage" id="sanrioStage" aria-hidden="true"></div>
 <div class="toast-wrap" id="toastWrap"></div>
 
@@ -1142,6 +1247,7 @@
       <button class="btn" id="btnRestart">Restart</button>
       <button class="btn" id="btnSelfUpdate">Update bota</button>
       <div class="sep"></div>
+      <button class="btn" id="btnHype" type="button" title="Zapnout/vypnout Showdown overdrive animace a ohňostroje">Showdown FX: ON</button>
       <button class="btn" id="btnSound" type="button" title="Jemné syntetické zvuky při nákupech, rebirthech a hlasech (klávesa M)">Zvuk: OFF</button>
       <a class="btn" href="https://projekts.spst.cz/vanocni-soutez" target="_blank" rel="noopener">Soutěž</a>
       <button class="btn primary" id="btnConfig">Nastavení Gistu</button>
@@ -1177,6 +1283,12 @@
       <div class="sd-m"><div class="k">Násobič (1.3ⁿ)</div><div class="v mono" id="sdMult">--</div></div>
       <div class="sd-m"><div class="k">Celkem hlasů (PixelHop)</div><div class="v mono" id="sdVotes">--</div></div>
       <div class="sd-m"><div class="k" id="sdMetric4K">Bonusy / tempo</div><div class="v mono" id="sdMetric4V">--</div></div>
+    </div>
+    <div class="sd-ticker">
+      <div class="sd-ticker-track mono" id="sdTickerTrack">
+        <span>● FINAL SHOWDOWN LIVE · REBIRTH #2 195 · 1.3ⁿ → 10²⁵⁰ · CENA HLASU STROP 600 BIL. · PIXELHOP #1 · FRAUD 0/1000 ●</span>
+        <span>● FINAL SHOWDOWN LIVE · REBIRTH #2 195 · 1.3ⁿ → 10²⁵⁰ · CENA HLASU STROP 600 BIL. · PIXELHOP #1 · FRAUD 0/1000 ●</span>
+      </div>
     </div>
   </section>
 
@@ -2007,7 +2119,8 @@ function renderAll(payload) {
     document.getElementById("sdMult").textContent = fmtMult(curMultN);
     document.getElementById("sdVotes").textContent = `${curVotesLive.toLocaleString("cs-CZ")} hl.`;
     if (justHitCap) {
-      launchShowdownBurst(46);
+      launchShowdownBurst(80);
+      if (window._fxGrandFinale) window._fxGrandFinale();
       playSfx("rebirth");
       showToast("🌸 MAX REBIRTH #2 195 DOSAŽEN!", "Bot přepíná na živé farmení hlasů pro PixelHop!");
     }
@@ -2042,6 +2155,9 @@ function renderAll(payload) {
     showToast(`Rebirth #${d.rebirths} dokončen`, `Násobič x${d.rebirth_multiplier}, body stromu: ${d.rebirth_points}`);
     flashPanel("panelRebirth");
     playSfx("rebirth");
+    if (window._fxFirework && document.body.classList.contains("hype-mode")) {
+      window._fxFirework(window.innerWidth * (0.2 + Math.random() * 0.6), window.innerHeight * (0.18 + Math.random() * 0.25), 34);
+    }
   }
   if (d.rebirths != null) lastRebirths = d.rebirths;
 
@@ -2404,7 +2520,20 @@ function launchFlyingVotes(count) {
       setTimeout(() => el.remove(), 1600);
     }, i * 110);
   }
-  launchShowdownBurst(Math.min(18, 6 + count * 3));
+  launchShowdownBurst(Math.min(26, 8 + count * 4));
+  if (document.body.classList.contains("hype-mode")) {
+    const sw = document.createElement("span");
+    sw.className = "sd-shockwave";
+    sw.style.left = `${(w * 0.84).toFixed(0)}px`;
+    sw.style.top = `${(h * 0.34).toFixed(0)}px`;
+    layer.appendChild(sw);
+    setTimeout(() => sw.remove(), 1000);
+    if (window._fxFirework) {
+      for (let k = 0; k < Math.min(3, count); k++) {
+        setTimeout(() => window._fxFirework(window.innerWidth * (0.25 + Math.random() * 0.5), window.innerHeight * (0.14 + Math.random() * 0.24), 42), k * 140);
+      }
+    }
+  }
 }
 
 function launchShowdownBurst(n) {
@@ -3070,6 +3199,128 @@ document.getElementById("shotLightbox").onclick = () => document.getElementById(
 
 updateSoundBtn();
 applyViewMode(viewMode);
+let hypeMode = localStorage.getItem("vanoce_hype_mode") !== "0";
+function applyHypeMode(on) {
+  hypeMode = !!on;
+  localStorage.setItem("vanoce_hype_mode", hypeMode ? "1" : "0");
+  document.body.classList.toggle("hype-mode", hypeMode);
+  const bh = document.getElementById("btnHype");
+  if (bh) {
+    bh.textContent = `Showdown FX: ${hypeMode ? "ON" : "OFF"}`;
+    bh.className = "btn " + (hypeMode ? "on" : "off");
+  }
+}
+document.getElementById("btnHype").onclick = () => applyHypeMode(!hypeMode);
+applyHypeMode(hypeMode);
+
+(function initHypeCanvas() {
+  const cv = document.getElementById("fxCanvas");
+  if (!cv) return;
+  const ctx = cv.getContext("2d");
+  const particles = [];
+  const floaters = [];
+  const COLORS = ["#ec4899", "#f472b6", "#fbcfe8", "#db2777", "#fbbf24", "#ffffff"];
+
+  function resize() {
+    cv.width = window.innerWidth;
+    cv.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  for (let i = 0; i < 28; i++) {
+    floaters.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: 2 + Math.random() * 3.5,
+      vy: -(10 + Math.random() * 22),
+      vx: (Math.random() - 0.5) * 14,
+      a: 0.18 + Math.random() * 0.35,
+      col: COLORS[i % COLORS.length],
+      heart: i % 3 === 0,
+    });
+  }
+
+  function burst(x, y, count = 40) {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+      const spd = 70 + Math.random() * 230;
+      particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 40,
+        life: 1,
+        decay: 0.65 + Math.random() * 0.55,
+        r: 2.2 + Math.random() * 3.2,
+        col: COLORS[Math.floor(Math.random() * COLORS.length)],
+      });
+    }
+  }
+  window._fxFirework = burst;
+  window._fxGrandFinale = () => {
+    if (!document.body.classList.contains("hype-mode")) return;
+    const fl = document.createElement("div");
+    fl.className = "screen-flash";
+    document.body.appendChild(fl);
+    setTimeout(() => fl.remove(), 750);
+    for (let i = 0; i < 10; i++) {
+      setTimeout(() => {
+        burst(window.innerWidth * (0.12 + Math.random() * 0.76), window.innerHeight * (0.12 + Math.random() * 0.36), 54);
+      }, i * 190);
+    }
+    document.querySelectorAll(".sanrio-walker").forEach(el => {
+      el.classList.remove("hop");
+      void el.offsetWidth;
+      el.classList.add("hop");
+    });
+  };
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (document.body.classList.contains("hype-mode")) {
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      for (const f of floaters) {
+        f.x += f.vx * dt;
+        f.y += f.vy * dt;
+        if (f.y < -12) { f.y = cv.height + 12; f.x = Math.random() * cv.width; }
+        if (f.x < -12) f.x = cv.width + 12;
+        if (f.x > cv.width + 12) f.x = -12;
+        ctx.save();
+        ctx.globalAlpha = f.a;
+        ctx.fillStyle = f.col;
+        if (f.heart) {
+          ctx.font = `${Math.round(f.r * 3.2)}px sans-serif`;
+          ctx.fillText("♥", f.x, f.y);
+        } else {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 260 * dt;
+        p.vx *= 0.985;
+        p.life -= p.decay * dt;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.col;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
 if (IS_AZURE_LIVE) {
   const bc = document.getElementById("btnConfig");
   if (bc) bc.textContent = "Nastavení";
