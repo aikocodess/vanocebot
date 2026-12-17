@@ -1122,9 +1122,75 @@
   }
   body.hype-mode #fxCanvas { display: block; }
   body.hype-mode .showdown {
-    padding: 30px 30px 24px;
+    padding: 32px 32px 24px;
     border-width: 2.5px;
     box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.28), 0 24px 68px -12px rgba(236, 72, 153, 0.45);
+  }
+  .sd-aurora {
+    display: none;
+    position: absolute;
+    inset: -40%;
+    background:
+      conic-gradient(from 0deg at 50% 50%, rgba(244,114,182,0.16), rgba(251,191,36,0.10), rgba(236,72,153,0.18), rgba(255,255,255,0.0), rgba(244,114,182,0.16));
+    filter: blur(36px);
+    animation: auroraSpin 12s linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+  body.hype-mode .sd-aurora { display: block; }
+  @keyframes auroraSpin {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(180deg) scale(1.08); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+  .sd-big-wrap {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  .sd-orbit {
+    display: none;
+    position: absolute;
+    right: -18px;
+    top: -16px;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    border: 1.5px dashed rgba(236, 72, 153, 0.35);
+    pointer-events: none;
+    animation: orbitSpin 7s linear infinite;
+  }
+  .sd-orbit::after {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ec4899;
+    box-shadow: 0 0 12px #ec4899;
+  }
+  body.hype-mode .sd-orbit { display: block; }
+  @keyframes orbitSpin {
+    to { transform: rotate(360deg); }
+  }
+  body.hype-mode .sd-m {
+    transition: transform .28s cubic-bezier(.22, 1, .36, 1), border-color .25s ease, box-shadow .25s ease;
+  }
+  body.hype-mode .sd-m:hover {
+    transform: translateY(-3px) scale(1.02);
+    border-color: #ec4899;
+    box-shadow: 0 8px 20px -8px rgba(236, 72, 153, 0.35);
+  }
+  .sd-m.pop {
+    animation: sdMetricPop .45s cubic-bezier(.22, 1, .36, 1);
+  }
+  @keyframes sdMetricPop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.07); border-color: #ec4899; background: #fff0f7; }
+    100% { transform: scale(1); }
   }
   body.hype-mode .showdown::after {
     content: "";
@@ -1261,6 +1327,7 @@
 
   <!-- FINAL SHOWDOWN / VOTE FARM HERO -->
   <section class="showdown" id="showdownCard">
+    <div class="sd-aurora" aria-hidden="true"></div>
     <div class="sd-fx-layer" id="sdFxLayer" aria-hidden="true"></div>
     <div class="sd-row">
       <div>
@@ -1268,7 +1335,8 @@
         <div class="sd-title" id="sdTitle">Odpočet do MAXIMA rebirthů (#2 195 · 10²⁵⁰)</div>
         <div class="sd-sub" id="sdSub">Po dosažení #2 195 bot automaticky přepne na farmení bonusových hlasů pro PixelHop.</div>
       </div>
-      <div>
+      <div class="sd-big-wrap">
+        <div class="sd-orbit" aria-hidden="true"></div>
         <div class="sd-big mono" id="sdBigVal">--:--</div>
         <div class="sd-big-sub mono" id="sdBigSub">--</div>
       </div>
@@ -2152,11 +2220,15 @@ function renderAll(payload) {
   }
 
   if (lastRebirths !== null && d.rebirths > lastRebirths) {
+    const drb = d.rebirths - lastRebirths;
     showToast(`Rebirth #${d.rebirths} dokončen`, `Násobič x${d.rebirth_multiplier}, body stromu: ${d.rebirth_points}`);
     flashPanel("panelRebirth");
     playSfx("rebirth");
-    if (window._fxFirework && document.body.classList.contains("hype-mode")) {
-      window._fxFirework(window.innerWidth * (0.2 + Math.random() * 0.6), window.innerHeight * (0.18 + Math.random() * 0.25), 34);
+    const rbTile = document.getElementById("sdRb")?.closest(".sd-m");
+    if (rbTile) { rbTile.classList.remove("pop"); void rbTile.offsetWidth; rbTile.classList.add("pop"); }
+    if (document.body.classList.contains("hype-mode")) {
+      if (window._fxRocket) window._fxRocket(window.innerWidth * (0.2 + Math.random() * 0.6), window.innerHeight * (0.14 + Math.random() * 0.24), 42);
+      launchRebirthTag(drb);
     }
   }
   if (d.rebirths != null) lastRebirths = d.rebirths;
@@ -2490,6 +2562,24 @@ function renderDetail(payload) {
   renderSimulator(payload);
 }
 
+function launchRebirthTag(drb) {
+  const layer = document.getElementById("sdFxLayer");
+  const card = document.getElementById("showdownCard");
+  if (!layer || !card || !card.classList.contains("show")) return;
+  const w = card.clientWidth || 800, h = card.clientHeight || 200;
+  const el = document.createElement("span");
+  el.className = "sd-fly-vote mono";
+  el.textContent = `+${drb} REBIRTH ⚡`;
+  el.style.setProperty("--sx", `${(w * 0.14).toFixed(0)}px`);
+  el.style.setProperty("--sy", `${(h * 0.72).toFixed(0)}px`);
+  el.style.setProperty("--mx", `${(w * 0.10).toFixed(0)}px`);
+  el.style.setProperty("--ex", `${(w * 0.34).toFixed(0)}px`);
+  el.style.setProperty("--ey", `${(h * 0.12).toFixed(0)}px`);
+  el.style.setProperty("--dur", "1.15s");
+  layer.appendChild(el);
+  setTimeout(() => el.remove(), 1250);
+}
+
 function launchFlyingVotes(count) {
   const layer = document.getElementById("sdFxLayer");
   const card = document.getElementById("showdownCard");
@@ -2528,11 +2618,13 @@ function launchFlyingVotes(count) {
     sw.style.top = `${(h * 0.34).toFixed(0)}px`;
     layer.appendChild(sw);
     setTimeout(() => sw.remove(), 1000);
-    if (window._fxFirework) {
-      for (let k = 0; k < Math.min(3, count); k++) {
-        setTimeout(() => window._fxFirework(window.innerWidth * (0.25 + Math.random() * 0.5), window.innerHeight * (0.14 + Math.random() * 0.24), 42), k * 140);
+    if (window._fxRocket) {
+      for (let k = 0; k < Math.min(4, count + 1); k++) {
+        setTimeout(() => window._fxRocket(window.innerWidth * (0.18 + Math.random() * 0.64), window.innerHeight * (0.12 + Math.random() * 0.24), 48), k * 120);
       }
     }
+    const vTile = document.getElementById("sdVotes")?.closest(".sd-m");
+    if (vTile) { vTile.classList.remove("pop"); void vTile.offsetWidth; vTile.classList.add("pop"); }
   }
 }
 
@@ -3218,6 +3310,7 @@ applyHypeMode(hypeMode);
   if (!cv) return;
   const ctx = cv.getContext("2d");
   const particles = [];
+  const rockets = [];
   const floaters = [];
   const COLORS = ["#ec4899", "#f472b6", "#fbcfe8", "#db2777", "#fbbf24", "#ffffff"];
 
@@ -3228,45 +3321,53 @@ applyHypeMode(hypeMode);
   resize();
   window.addEventListener("resize", resize);
 
-  for (let i = 0; i < 28; i++) {
+  for (let i = 0; i < 36; i++) {
     floaters.push({
       x: Math.random() * window.innerWidth,
       y: Math.random() * window.innerHeight,
-      r: 2 + Math.random() * 3.5,
-      vy: -(10 + Math.random() * 22),
-      vx: (Math.random() - 0.5) * 14,
-      a: 0.18 + Math.random() * 0.35,
+      r: 2 + Math.random() * 3.8,
+      vy: -(12 + Math.random() * 26),
+      vx: (Math.random() - 0.5) * 16,
+      a: 0.18 + Math.random() * 0.38,
       col: COLORS[i % COLORS.length],
       heart: i % 3 === 0,
     });
   }
 
-  function burst(x, y, count = 40) {
+  function burst(x, y, count = 44) {
     for (let i = 0; i < count; i++) {
-      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
-      const spd = 70 + Math.random() * 230;
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.22;
+      const spd = 75 + Math.random() * 260;
       particles.push({
         x, y,
         vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - 40,
+        vy: Math.sin(ang) * spd - 45,
         life: 1,
-        decay: 0.65 + Math.random() * 0.55,
-        r: 2.2 + Math.random() * 3.2,
+        decay: 0.58 + Math.random() * 0.55,
+        r: 2.3 + Math.random() * 3.6,
         col: COLORS[Math.floor(Math.random() * COLORS.length)],
+        ring: i % 5 === 0,
       });
     }
   }
+  function launchRocket(tx, ty, count = 44) {
+    const sx = tx + (Math.random() - 0.5) * 140;
+    const sy = cv.height + 10;
+    const dur = 0.42 + Math.random() * 0.22;
+    rockets.push({ x: sx, y: sy, sx, sy, tx, ty, t: 0, dur, count, col: COLORS[Math.floor(Math.random() * 4)] });
+  }
   window._fxFirework = burst;
+  window._fxRocket = launchRocket;
   window._fxGrandFinale = () => {
     if (!document.body.classList.contains("hype-mode")) return;
     const fl = document.createElement("div");
     fl.className = "screen-flash";
     document.body.appendChild(fl);
     setTimeout(() => fl.remove(), 750);
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 14; i++) {
       setTimeout(() => {
-        burst(window.innerWidth * (0.12 + Math.random() * 0.76), window.innerHeight * (0.12 + Math.random() * 0.36), 54);
-      }, i * 190);
+        launchRocket(window.innerWidth * (0.10 + Math.random() * 0.80), window.innerHeight * (0.10 + Math.random() * 0.34), 60);
+      }, i * 150);
     }
     document.querySelectorAll(".sanrio-walker").forEach(el => {
       el.classList.remove("hop");
@@ -3300,20 +3401,54 @@ applyHypeMode(hypeMode);
         }
         ctx.restore();
       }
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const rk = rockets[i];
+        rk.t += dt;
+        const p = Math.min(1, rk.t / rk.dur);
+        const ease = 1 - Math.pow(1 - p, 2);
+        const nx = rk.sx + (rk.tx - rk.sx) * ease;
+        const ny = rk.sy + (rk.ty - rk.sy) * ease;
+        ctx.save();
+        ctx.strokeStyle = rk.col;
+        ctx.lineWidth = 2.6;
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(rk.x, rk.y);
+        ctx.lineTo(nx, ny);
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(nx, ny, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        rk.x = nx; rk.y = ny;
+        if (p >= 1) {
+          burst(rk.tx, rk.ty, rk.count);
+          rockets.splice(i, 1);
+        }
+      }
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx * dt;
         p.y += p.vy * dt;
-        p.vy += 260 * dt;
+        p.vy += 240 * dt;
         p.vx *= 0.985;
         p.life -= p.decay * dt;
         if (p.life <= 0) { particles.splice(i, 1); continue; }
         ctx.save();
         ctx.globalAlpha = Math.max(0, p.life);
-        ctx.fillStyle = p.col;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
-        ctx.fill();
+        if (p.ring) {
+          ctx.strokeStyle = p.col;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * 1.4, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = p.col;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.restore();
       }
     }
